@@ -785,7 +785,7 @@ test('a native held Enter applies one team and owns its repeats and release (HUB
       const nativeApi = window.gwNative;
       if (!('buildLibrary' in nativeApi)) throw new Error('Tools native API is missing');
       const app = mountToolsApp(host, { nativeApi,
-        library: { file: { load: async () => ({ library, recovered: false }), save: async value => value, list: async () => [] }, show: () => {}, findElite: () => 'unavailable' },
+        library: { file: { load: async () => ({ library, recovered: false }), save: async value => value }, show: () => {}, findElite: () => 'unavailable' },
         hub: window.gwHub!, initiallyVisible: false, publishTemplate: null, templateFiles: null, publishUnavailable: null, applyUnavailable: null, observationUnavailable: null, development: false,
         commands: () => ({ cancelPending() {}, setHardMode(enabled: boolean) { modes.push(enabled); app.update(observation(enabled)); },
           setPlayerSecondary: unexpected, setPlayerSkills: unexpected, setPlayerAttributes: unexpected, addHero: unexpected, kickHero: unexpected,
