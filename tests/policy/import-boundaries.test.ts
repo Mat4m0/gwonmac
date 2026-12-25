@@ -480,7 +480,7 @@ const ALLOWED = [
   {
     what: "app/ui/tools imports a feature's view",
     file: "app/ui/tools/src/probe.ts",
-    source: 'import { createDemoTravelHost } from "../../../features/travel/ui/travel-host";\nexport const probe = createDemoTravelHost;\n',
+    source: 'import { createNativeTravelHost } from "../../../features/travel/ui/travel-host";\nexport const probe = createNativeTravelHost;\n',
   },
   {
     what: "an website .vue SFC imports app/shared",

@@ -5,7 +5,8 @@ import { liveParty } from "../../../shared/builds/live-party";
 import type { TeamApplyCommands } from "../../../shared/builds/team-apply-runner";
 import { createHubGameFixture } from "./hub-game-fixture";
 import { demoLibrary, demoParty } from "./fixtures";
-import { createDemoHost, createNativeHost } from "./host";
+import { createDemoHost } from "./demo-host";
+import { createNativeHost } from "./host";
 
 const DEMO_LIBRARY_KEY = "gwonmac.tools.demo.library.v2";
 

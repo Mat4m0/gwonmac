@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { heroId, mapTeamSlots, type Team } from "../../../shared/builds/library";
 import { liveParty, unavailableParty } from "../../../shared/builds/live-party";
 import type { TeamApplyResult } from "../../../shared/builds/team-apply";
-import { createDemoHost, type ToolsHost } from "./host";
+import { createDemoHost } from "./demo-host";
+import { type ToolsHost } from "./host";
 import { applicableHost, workbench } from "./ToolsApp.test-fixture";
 
 const detailButton = (wrapper: Awaited<ReturnType<typeof workbench>>, label: string) =>

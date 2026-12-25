@@ -2,7 +2,8 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { mapTeamSlots } from "../../../shared/builds/library";
 import { liveParty } from "../../../shared/builds/live-party";
 import ToolsApp from "./ToolsApp.vue";
-import { createDemoHost, type ToolsHost } from "./host";
+import { createDemoHost } from "./demo-host";
+import { type ToolsHost } from "./host";
 
 export async function workbench(host: ToolsHost = createDemoHost()) {
   const wrapper = mount(ToolsApp, {
