@@ -96,6 +96,7 @@ export type TeamApplyPreflight =
     };
 
 export type TeamApplyProblem =
+  | { readonly rule: "empty-team" }
   | { readonly rule: "player-slot" }
   | { readonly rule: "missing-hero"; readonly slot: number }
   | { readonly rule: "missing-behaviour"; readonly slot: number }
@@ -198,6 +199,11 @@ export function resolveTeamApplyPlan(
       build,
       behaviour: slot.behaviour,
     });
+  }
+
+  // Applying nothing would only remove the player's heroes.
+  if (problems.length === 0 && members.every((member) => member.hero === null && member.build === null)) {
+    problems.push({ rule: "empty-team" });
   }
 
   const [first, ...rest] = problems;

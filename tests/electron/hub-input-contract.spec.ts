@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { closeOffline, isDomActiveElement, launchPlayableClient, type OfflineFixture } from './fixtures.mjs';
 import { startGameInput } from './input-helpers.js';
-import { teamId, teamSlotsOf } from '../../app/shared/builds/library.js';
+import { buildId, skillBarOf, teamId, teamSlotsOf } from '../../app/shared/builds/library.js';
 
 /**
  * The Hub input contract at the native boundary (spec §13): physical shortcut
@@ -772,8 +772,11 @@ test('a native held Enter applies one team and owns its repeats and release (HUB
   const fixture = await launch();
   try {
     const { page } = fixture;
-    const library = { version: 3 as const, builds: [], tags: [], teams: [{ id: teamId('native-team'), name: 'Native team', mode: 'hard' as const, tags: [], favourite: false, lastUsed: null, notes: '',
-      slots: teamSlotsOf(() => ({ hero: null, build: null, behaviour: null })) }] };
+    // The player already carries this empty Monk build, so the hard mode is the only change left.
+    const build = { id: buildId('native-build'), name: 'Native build', professions: ['Mo', null] as const, skills: skillBarOf(() => null), attributes: {}, tags: [], notes: '',
+      favourite: false, lastUsed: null, parent: null, origin: null };
+    const library = { version: 3 as const, builds: [build], tags: [], teams: [{ id: teamId('native-team'), name: 'Native team', mode: 'hard' as const, tags: [], favourite: false, lastUsed: null, notes: '',
+      slots: teamSlotsOf(index => ({ hero: null, build: index === 0 ? build.id : null, behaviour: null })) }] };
     await page.evaluate(async library => {
       const toolsPath = './tools/tools-app.js';
       const { mountToolsApp } = await import(toolsPath) as import('../../app/shared/tools-bundle-contracts.js').EmbeddedToolsBundle<HTMLElement>;
@@ -785,7 +788,7 @@ test('a native held Enter applies one team and owns its repeats and release (HUB
       const nativeApi = window.gwNative;
       if (!('buildLibrary' in nativeApi)) throw new Error('Tools native API is missing');
       const app = mountToolsApp(host, { nativeApi,
-        library: { file: { load: async () => ({ library, recovered: false }), save: async value => value, list: async () => [] }, show: () => {}, findElite: () => 'unavailable' },
+        library: { file: { load: async () => ({ library, recovered: false }), save: async value => ({ status: 'saved', library: value }), list: async () => [] }, show: () => {}, findElite: () => 'unavailable' },
         hub: window.gwHub!, initiallyVisible: false, publishTemplate: null, templateFiles: null, publishUnavailable: null, applyUnavailable: null, observationUnavailable: null, development: false,
         commands: () => ({ cancelPending() {}, setHardMode(enabled: boolean) { modes.push(enabled); app.update(observation(enabled)); },
           setPlayerSecondary: unexpected, setPlayerSkills: unexpected, setPlayerAttributes: unexpected, addHero: unexpected, kickHero: unexpected,

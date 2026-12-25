@@ -87,7 +87,7 @@ export function createHubGameFixture(record: (action: string) => void, options: 
     ...(options.realTime ? {} : { confirmationTime: { now: () => clock, sleep: async (milliseconds: number) => { clock += milliseconds; } } }) });
   const host: ToolsHost = { ...base, party,
     async loadLibrary() { return { library, recovered: false }; },
-    async saveLibrary(value) { library = value; if (!scaled) localStorage.setItem("hub-fixture-library", JSON.stringify(value)); return value; },
+    async saveLibrary(value) { library = value; if (!scaled) localStorage.setItem("hub-fixture-library", JSON.stringify(value)); return { status: "saved", library: value }; },
     async loadTemplates() {
       if (options.templatesMs) await new Promise(resolve => setTimeout(resolve, options.templatesMs));
       return [

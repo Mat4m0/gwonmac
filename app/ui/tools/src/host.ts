@@ -31,6 +31,7 @@ import {
   type TeamApplyEvent,
 } from "../../../shared/builds/team-apply-runner";
 import { demoLibrary, demoParty, demoSkillCatalogue } from "./fixtures";
+import type { BuildLibrarySaved } from "../../../shared/builds/library";
 import { cloneLibrary, type Build, type BuildLibrary } from "./model";
 import { devTrace } from "./dev-trace";
 import { teamApplyRuntimeProblemMessage } from "./team-apply-presentation";
@@ -68,7 +69,7 @@ export interface ToolsHost {
    */
   readonly party: Ref<LiveParty>;
   loadLibrary(): Promise<LibraryLoad>;
-  saveLibrary(library: BuildLibrary): Promise<BuildLibrary>;
+  saveLibrary(library: BuildLibrary): Promise<BuildLibrarySaved>;
   readClipboard(): Promise<string>;
   writeClipboard(text: string): Promise<void>;
   reloadSkills(): Promise<void>;
@@ -203,7 +204,7 @@ export function createDemoHost(storage: Storage | null = null): ToolsHost {
     async saveLibrary(library) {
       memory = cloneLibrary(library);
       storage?.setItem(STORAGE_KEY, JSON.stringify(memory));
-      return cloneLibrary(memory);
+      return { status: "saved", library: cloneLibrary(memory) };
     },
     readClipboard: async () =>
       typeof navigator !== "undefined" && navigator.clipboard
@@ -425,8 +426,9 @@ export function createNativeHost(
       try {
         const saved = await library.file.save(next);
         devTrace(development, "library.save.complete", {
-          builds: saved.builds.length,
-          teams: saved.teams.length,
+          status: saved.status,
+          builds: saved.library.builds.length,
+          teams: saved.library.teams.length,
         });
         return saved;
       } catch (cause) {

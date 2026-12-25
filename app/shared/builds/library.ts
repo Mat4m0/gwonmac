@@ -402,6 +402,9 @@ export interface BuildLibrary {
   readonly tags: readonly string[];
 }
 
+/** How a save ended: stored, or refused because another account saved first; `library` is the saved one either way. */
+export type BuildLibrarySaved = Readonly<{ status: "saved" | "stale"; library: BuildLibrary }>;
+
 /** The build with this id, or `null`. The lookup the reference model runs on. */
 export function buildById(
   library: BuildLibrary,

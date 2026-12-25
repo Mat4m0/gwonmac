@@ -22,6 +22,13 @@ type UndoEntry = Readonly<{
 export function createLibraryStore(context: StoreContext) {
   const undoStack = shallowRef<readonly UndoEntry[]>([]);
 
+  /** The other account's save wins. Undo steps are whole libraries, so an older one would erase it. */
+  const adopt = (current: BuildLibrary): void => {
+    context.library.value = current;
+    undoStack.value = [];
+    context.notice("Another account changed the library. It is up to date now. Try again.", "warning");
+  };
+
   const commit = async (
     label: string,
     change: (current: BuildLibrary) => BuildLibrary,
@@ -38,7 +45,11 @@ export function createLibraryStore(context: StoreContext) {
     context.saving.value = true;
     try {
       const stored = await context.host.saveLibrary(candidate);
-      context.library.value = stored;
+      if (stored.status === "stale") {
+        adopt(stored.library);
+        return false;
+      }
+      context.library.value = stored.library;
       if (!bookkeeping) undoStack.value = [
         ...undoStack.value,
         { label, library: previous, selection: previousSelection },
@@ -61,7 +72,11 @@ export function createLibraryStore(context: StoreContext) {
     context.saving.value = true;
     try {
       const stored = await context.host.saveLibrary(previous.library);
-      context.library.value = stored;
+      if (stored.status === "stale") {
+        adopt(stored.library);
+        return false;
+      }
+      context.library.value = stored.library;
       context.kind.value = previous.selection.kind;
       context.selectedId.value = previous.selection.id;
       undoStack.value = undoStack.value.slice(0, -1);

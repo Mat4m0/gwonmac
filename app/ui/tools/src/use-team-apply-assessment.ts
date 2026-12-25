@@ -40,6 +40,7 @@ const issueSummary = (issues: readonly TeamApplyIssue[]) => issues.length === 1
 
 const storedProblemControl = (problem: TeamApplyProblem): TeamApplyIssue["control"] => {
   switch (problem.rule) {
+    case "empty-team": return null;
     case "missing-hero":
     case "unknown-hero":
     case "duplicate-hero":
@@ -66,10 +67,6 @@ export function useTeamApplyAssessment(
   team: () => Team,
   controller: LibraryController,
 ) {
-  const configured = computed(() => team().slots.filter(
-    (slot, index) => slot.build !== null || (index > 0 && slot.hero !== null),
-  ).length);
-
   const storedProblemSlots = (problem: TeamApplyProblem): readonly number[] => {
     if (problem.rule === "player-slot") return [0];
     if ("slot" in problem) {
@@ -135,15 +132,6 @@ export function useTeamApplyAssessment(
           slots: runtimeProblemSlots(problem),
           control: runtimeProblemControl(problem),
         });
-      });
-    }
-    if (configured.value === 0) {
-      issues.push({
-        id: "empty-team",
-        message: "This team has no configured builds or heroes.",
-        guidance: "Add a player build or at least one hero before applying.",
-        slots: [],
-        control: null,
       });
     }
     if (issues.length > 0) {

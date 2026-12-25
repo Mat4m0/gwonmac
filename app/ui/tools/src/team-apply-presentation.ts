@@ -5,6 +5,7 @@ import type { TeamApplyProblem, TeamApplyRuntimeProblem } from "../../../shared/
 
 export const teamApplyStoredProblemMessage = (problem: TeamApplyProblem): string => {
   switch (problem.rule) {
+    case "empty-team": return "This team has no builds or heroes yet.";
     case "player-slot": return "The player slot contains hero-only settings.";
     case "missing-hero": return `Choose a hero for slot ${problem.slot + 1}.`;
     case "missing-behaviour": return `Choose a behavior for slot ${problem.slot + 1}.`;
@@ -17,6 +18,7 @@ export const teamApplyStoredProblemMessage = (problem: TeamApplyProblem): string
 
 export const teamApplyStoredProblemGuidance = (problem: TeamApplyProblem): string | null => {
   switch (problem.rule) {
+    case "empty-team": return "Add a player build or at least one hero before applying.";
     case "player-slot": return "Clear the hero-only settings from the player slot.";
     case "missing-hero": return "Choose a hero or clear the build from this slot.";
     case "missing-behaviour": return "Choose Fight, Guard, or Avoid.";

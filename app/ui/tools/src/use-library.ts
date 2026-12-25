@@ -655,7 +655,9 @@ export function useLibrary(host: ToolsHost) {
         ),
       };
       try {
-        library.value = await host.saveLibrary(next);
+        const stored = await host.saveLibrary(next);
+        library.value = stored.library;
+        if (stored.status === "stale") throw new Error("another account changed the library");
       } catch {
         const message = `Team applied (${changes}), but its last-used time could not be saved.`;
         applyStatus.value = { teamId: team.id, tone: "warning", message };

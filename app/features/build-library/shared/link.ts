@@ -6,7 +6,7 @@
  * Tools window provides it while it exists. `LibraryWindow` is what its window view in the
  * Tools bundle gets from that part.
  */
-import type { BuildLibrary } from "../../../shared/builds/library.js";
+import type { BuildLibrary, BuildLibrarySaved } from "../../../shared/builds/library.js";
 import type { ToolLink } from "../../links.js";
 
 /** The saved library as main read it; `recovered` says a damaged file was set aside. */
@@ -22,7 +22,7 @@ export type LibraryEntry = Readonly<{ kind: "build" | "team"; id: string; name: 
 export type LibraryFile = Readonly<{
   load(): Promise<SavedLibrary>;
   /** Replaces the whole library; resolves with the library as written. */
-  save(library: BuildLibrary): Promise<BuildLibrary>;
+  save(library: BuildLibrary): Promise<BuildLibrarySaved>;
   /** The saved builds and teams, from the last library loaded or saved. */
   list(): Promise<readonly LibraryEntry[]>;
 }>;

@@ -28,7 +28,7 @@ export function createLibraryFile(channels: BuildLibraryNativeApi["buildLibrary"
     load,
     async save(library) {
       const written = await channels.set(library);
-      last = written;
+      last = written.library;
       return written;
     },
     async list() {

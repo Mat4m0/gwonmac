@@ -1,10 +1,9 @@
 /**
- * Serializes each durable build library and rejects stale writes from another
- * window. IPC supplies an owned window and path; this owner keeps persistence
+ * Serializes each durable build library and refuses a write based on an older
+ * copy than the saved one; the window then gets the saved library back. IPC supplies an owned window and path; this owner keeps persistence
  * and optimistic-concurrency state behind that transport boundary.
  */
-import type { BuildLibrary } from "../../../shared/builds/library.js";
-import { ValidationError } from "../../../shared/errors.js";
+import type { BuildLibrary, BuildLibrarySaved } from "../../../shared/builds/library.js";
 import { loadBuildLibrary, saveBuildLibrary } from "../../../main/core/build-library.js";
 import { Mutex } from "../../../main/core/mutex.js";
 
@@ -30,18 +29,17 @@ export class BuildLibraryCoordinator {
     owner: object,
     libraryPath: string,
     library: BuildLibrary,
-  ): Promise<BuildLibrary> {
+  ): Promise<BuildLibrarySaved> {
     return this.lockFor(libraryPath).run(async () => {
       const current = await loadBuildLibrary(libraryPath);
       const expected = this.baselines.get(owner)?.get(libraryPath);
       if (expected === undefined || expected !== JSON.stringify(current)) {
-        throw new ValidationError(
-          "build library changed in another account; reload before saving",
-        );
+        this.remember(owner, libraryPath, current);
+        return { status: "stale", library: current };
       }
       const saved = await saveBuildLibrary(libraryPath, library);
       this.remember(owner, libraryPath, saved);
-      return saved;
+      return { status: "saved", library: saved };
     });
   }
 
