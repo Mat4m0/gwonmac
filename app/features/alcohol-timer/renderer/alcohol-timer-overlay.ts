@@ -6,6 +6,7 @@
  */
 import { DEFAULT_ALCOHOL_TIMER_POSITION, formatAlcoholTimer, type AlcoholTimerPosition } from "../../../shared/alcohol-timer.js";
 import { captureCornerPosition, restoreCornerPosition } from "../../../shared/corner-position.js";
+import { installOverlayDrag } from "../../../shared/ui/overlay-drag.js";
 import type { GameAlcohol } from "../../../renderer/game-blocks.js";
 import { createNonActivatingSurface, isolateFromGame } from "../../../renderer/non-activating-surface.js";
 
@@ -53,7 +54,8 @@ export function createAlcoholTimerOverlay(parent: HTMLElement, canvas: HTMLCanva
   let pendingSave = Promise.resolve();
   let alcohol: GameAlcohol | null = null;
   let inPve = false;
-  let drag: { id: number; x: number; y: number; left: number; top: number; before: AlcoholTimerPosition } | null = null;
+  /** Where the running drag started; null when no drag runs or something else has ended it. */
+  let beforeDrag: AlcoholTimerPosition | null = null;
   const viewport = () => {
     const bounds = canvas.getBoundingClientRect();
     return { width: bounds.width, height: bounds.height, margin: 0 };
@@ -73,7 +75,7 @@ export function createAlcoholTimerOverlay(parent: HTMLElement, canvas: HTMLCanva
     time.textContent = remaining > 0 ? formatAlcoholTimer(remaining) : "—:—";
     root.style.color = remaining > 0 && remaining <= 15_000 ? "#e5bd75" : "#eadcc2";
     handle.style.pointerEvents = "auto";
-    handle.style.cursor = drag ? "grabbing" : "grab";
+    handle.style.cursor = beforeDrag ? "grabbing" : "grab";
     handle.style.outline = position.locked ? "" : "1px dashed #eadcc277";
     handle.style.background = position.locked ? "transparent" : "#18231d55";
     lock.hidden = position.locked;
@@ -96,9 +98,8 @@ export function createAlcoholTimerOverlay(parent: HTMLElement, canvas: HTMLCanva
     });
   };
   const cancel = () => {
-    if (!drag) return;
-    const previous = drag; drag = null; position = previous.before;
-    if (handle.hasPointerCapture(previous.id)) handle.releasePointerCapture(previous.id);
+    if (!beforeDrag) return;
+    position = beforeDrag; beforeDrag = null;
     render();
   };
   const setPoint = (x: number, y: number) => {
@@ -107,24 +108,16 @@ export function createAlcoholTimerOverlay(parent: HTMLElement, canvas: HTMLCanva
     render();
   };
   const lockPosition = () => { cancel(); position = { ...position, locked: true }; render(); commit(); surface.releaseKeyboard(); };
-  handle.addEventListener("pointerdown", event => {
-    if (drag || !event.isPrimary || event.button !== 0) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
-      left: root.getBoundingClientRect().left, top: root.getBoundingClientRect().top, before: position };
-    handle.setPointerCapture(event.pointerId); render();
+  const releaseDrag = installOverlayDrag(handle, {
+    origin() { beforeDrag = root.style.display === "none" ? null : position; return root.getBoundingClientRect(); },
+    move(left, top) { if (beforeDrag) setPoint(left, top); },
+    commit() {
+      const before = beforeDrag;
+      beforeDrag = null; render();
+      if (before && !samePosition(position, before)) commit();
+    },
+    cancel,
   });
-  handle.addEventListener("pointermove", event => {
-    if (drag?.id === event.pointerId) setPoint(drag.left + event.clientX - drag.x, drag.top + event.clientY - drag.y);
-  });
-  handle.addEventListener("pointerup", event => {
-    if (drag?.id !== event.pointerId) return;
-    const before = drag.before;
-    drag = null; handle.releasePointerCapture(event.pointerId); render();
-    // A press that did not move it saves nothing.
-    if (!samePosition(position, before)) commit();
-  });
-  handle.addEventListener("pointercancel", cancel);
-  handle.addEventListener("lostpointercapture", cancel);
   root.addEventListener("keydown", event => {
     if (event.key === "Escape") { event.preventDefault(); cancel(); return; }
     if (event.target !== handle) return;
@@ -134,11 +127,9 @@ export function createAlcoholTimerOverlay(parent: HTMLElement, canvas: HTMLCanva
     event.preventDefault(); const amount = event.shiftKey ? 10 : 1;
     const box = root.getBoundingClientRect(); setPoint(box.left + direction[0] * amount, box.top + direction[1] * amount); commit();
   });
-  const escapeDrag = (event: KeyboardEvent) => { if (drag && event.key === "Escape") { event.preventDefault(); event.stopImmediatePropagation(); cancel(); } };
-  view.addEventListener("keydown", escapeDrag, true);
   isolateFromGame(root);
   lock.addEventListener("click", lockPosition);
-  view.addEventListener("blur", cancel); view.addEventListener("resize", render);
+  view.addEventListener("resize", render);
   return {
     setAlcohol(next: GameAlcohol | null) { alcohol = next; render(); },
     /** Draws only in a PvE map: never at login, character select or while a map loads. */
@@ -154,6 +145,6 @@ export function createAlcoholTimerOverlay(parent: HTMLElement, canvas: HTMLCanva
       render();
     },
     // The keyboard goes back to the game when the timer goes while it holds it.
-    dispose() { disposed = true; cancel(); if (root.contains(document.activeElement)) surface.releaseKeyboard(); surface.dispose(); view.removeEventListener("keydown", escapeDrag, true); view.removeEventListener("blur", cancel); view.removeEventListener("resize", render); root.remove(); },
+    dispose() { disposed = true; releaseDrag(); if (root.contains(document.activeElement)) surface.releaseKeyboard(); surface.dispose(); view.removeEventListener("resize", render); root.remove(); },
   };
 }

@@ -7,7 +7,7 @@
 import type { RendererSettingsPatch } from "../../../shared/contracts.js";
 import { NO_OVERLAY_OFFSET, type OverlayOffset } from "../../../shared/overlay-placement.js";
 import type { AppSettings } from "../../../shared/settings/index.js";
-import { installOverlayDrag } from "../../../renderer/overlay-drag.js";
+import { installOverlayDrag } from "../../../shared/ui/overlay-drag.js";
 import { isolateFromGame } from "../../../renderer/non-activating-surface.js";
 import type { ScreenBox } from "./frame-placement.js";
 

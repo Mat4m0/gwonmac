@@ -10,6 +10,7 @@ import { presenceLabel, type TravelFriend } from "../../../shared/friends";
 import { useClassicFrame } from "./ui/use-classic-frame";
 import { isHubBackKey } from "../../../shared/keyboard-shortcuts";
 import { arrowOffset, listPage, navTarget } from "../../../shared/ui/keyboard-nav";
+import { installOverlayDrag } from "../../../shared/ui/overlay-drag";
 import { useFloatingWindow } from "./use-floating-window";
 import { captureCornerPosition, restoreCornerPosition, type CornerPosition } from "../../../shared/corner-position";
 import type { WhisperIconPlacement } from "../../../shared/tools-bundle-contracts";
@@ -342,34 +343,8 @@ function restoreIconAfterResize() {
   icon.value = savedIconPosition();
   fitIcon();
 }
-let dragged = false;
-function dragIcon(event: PointerEvent) {
-  if (event.button !== 0) return;
-  const button = iconButton.value;
-  if (!button) return;
-  dragged = false;
-  const start = { x: event.clientX, y: event.clientY, ...icon.value };
-  button.setPointerCapture(event.pointerId);
-  const move = (e: PointerEvent) => {
-    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 4 && !dragged) return;
-    dragged = true;
-    icon.value = { left: start.left + e.clientX - start.x, top: start.top + e.clientY - start.y }; fitIcon();
-  };
-  const finish = () => {
-    if (dragged) persistIconPosition();
-    button.removeEventListener("pointermove", move);
-    button.removeEventListener("pointerup", finish);
-    button.removeEventListener("pointercancel", cancel);
-    button.removeEventListener("lostpointercapture", finish);
-  };
-  const cancel = () => { dragged = true; finish(); };
-  button.addEventListener("pointermove", move);
-  button.addEventListener("pointerup", finish);
-  button.addEventListener("pointercancel", cancel);
-  button.addEventListener("lostpointercapture", finish);
-}
+let releaseIconDrag: (() => void) | undefined;
 function iconClick() {
-  if (dragged) { dragged = false; return; }
   enableAudio();
   // Whispers' own toggle, as its shortcut calls it; without one, or while it cannot open, the panel follows the icon.
   if ((props.toggle?.("toggle") ?? "unavailable") === "unavailable") props.session.setVisible(!visible.value);
@@ -382,6 +357,13 @@ function moveIcon(event: KeyboardEvent) {
   persistIconPosition();
 }
 onMounted(() => {
+  releaseIconDrag = installOverlayDrag(iconButton.value!, {
+    origin: () => icon.value,
+    move(left, top) { icon.value = { left, top }; fitIcon(); },
+    commit: persistIconPosition,
+    // A drag saves nothing until release, so the saved place is where it started.
+    cancel: restoreIconAfterResize,
+  });
   document.addEventListener("pointerdown", dismissOptions);
   window.addEventListener("resize", restoreIconAfterResize); window.addEventListener("focus", markVisibleRead);
   // Game interaction unlocks sound too; opening this panel is not required.
@@ -391,7 +373,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   document.removeEventListener("pointerdown", dismissOptions);
-  unsubscribe(); stopIconPlacement?.(); window.removeEventListener("resize", restoreIconAfterResize); window.removeEventListener("focus", markVisibleRead);
+  unsubscribe(); stopIconPlacement?.(); releaseIconDrag?.(); window.removeEventListener("resize", restoreIconAfterResize); window.removeEventListener("focus", markVisibleRead);
   document.removeEventListener("pointerdown", enableAudio); document.removeEventListener("keydown", enableAudio);
   void audio?.close();
 });
@@ -401,7 +383,7 @@ useClassicFrame(panel);
 <template>
   <button ref="iconButton" class="ui-button ui-reading-surface whisper-launcher" :style="{ left: `${icon.left}px`, top: `${icon.top}px` }"
     :aria-label="`Whispers, ${unread} unread. Drag to move, or use Alt and arrow keys.`" :aria-expanded="visible" aria-controls="whisper-window"
-    title="Whispers · drag to move" @pointerdown="dragIcon" @keydown="moveIcon" @click="iconClick">
+    title="Whispers · drag to move" @keydown="moveIcon" @click="iconClick">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.49 3 2 6.59 2 11c0 2.91 1.9 5.51 5 6.93V21c0 .38.21.73.55.89c.14.07.29.11.45.11c.21 0 .42-.07.6-.2l3.74-2.8c5.36-.14 9.66-3.68 9.66-8s-4.49-8-10-8"/></svg>
     <span v-if="unread" class="whisper-badge" aria-hidden="true">{{ unread > 99 ? '99+' : unread }}</span>
   </button>

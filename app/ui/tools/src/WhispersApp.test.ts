@@ -39,14 +39,17 @@ it("restores the Messenger window and icon positions in the current profile", as
   const launcher = wrapper.get<HTMLButtonElement>(".whisper-launcher");
   await launcher.trigger("keydown", { key: "ArrowRight", altKey: true });
   expect(launcher.attributes("style")).toContain("left: 36px");
-  Object.defineProperty(launcher.element, "setPointerCapture", { value: () => {} });
   launcher.element.dispatchEvent(new PointerEvent("pointerdown", {
-    bubbles: true, button: 0, clientX: 36, clientY: 160, pointerId: 2,
+    bubbles: true, isPrimary: true, button: 0, clientX: 36, clientY: 160, pointerId: 2,
   }));
   launcher.element.dispatchEvent(new PointerEvent("pointermove", {
-    clientX: 900, clientY: 700, pointerId: 2,
+    bubbles: true, clientX: 900, clientY: 700, pointerId: 2,
   }));
-  launcher.element.dispatchEvent(new PointerEvent("pointerup", { pointerId: 2 }));
+  launcher.element.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 2 }));
+  // The click a browser sends with that release is the drag's, not a toggle.
+  const shown = session.state.visible;
+  launcher.element.click();
+  expect(session.state.visible).toBe(shown);
   viewportWidth.mockReturnValue(1_400);
   viewportHeight.mockReturnValue(1_000);
   window.dispatchEvent(new Event("resize"));
