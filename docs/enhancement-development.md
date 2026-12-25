@@ -446,7 +446,7 @@ Choose the smallest path:
   native capability, companion region, or live play-region gate.
 - A display-only native feature adds a certified bounded observation and a
   presentation owner that is pointer-transparent, or only draggable to move it
-  (`app/renderer/overlay-drag.ts`, place stored in settings). It never needs a
+  (`app/shared/ui/overlay-drag.ts`, place stored in settings). It never needs a
   command surface.
 - A named command adds a separate certified action, fresh runtime preconditions,
   bounded arguments, explicit refusal, and observed confirmation.

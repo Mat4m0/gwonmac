@@ -11,7 +11,7 @@
  * distance a player dragged it to. It can be dragged whenever it shows.
  */
 import { captureCornerPosition, restoreCornerPosition, type CornerPosition } from "../../../shared/corner-position.js";
-import { installOverlayDrag } from "../../../renderer/overlay-drag.js";
+import { installOverlayDrag } from "../../../shared/ui/overlay-drag.js";
 import type { GameTarget } from "../../../renderer/game-blocks.js";
 import { isolateFromGame } from "../../../renderer/non-activating-surface.js";
 
