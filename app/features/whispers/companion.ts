@@ -10,23 +10,38 @@
  */
 import { NO_FRIENDS } from "../../shared/friends.js";
 import { createWhisperSession, type WhisperSession } from "../../shared/whisper-session.js";
+import type { CornerPosition } from "../../shared/corner-position.js";
+import { readCornerPlacement } from "../../shared/overlay-placement.js";
+import { parseFloatingWindowPlacement } from "../../shared/ui/window-placement.js";
+import { settingPlacement } from "../../renderer/setting-placement.js";
 import { provideLink } from "../../renderer/feature-links.js";
 import { subscribeWhile } from "../../renderer/game-blocks.js";
 import { featurePart, type FeatureBlocks, type ToolsCompanionPart } from "../../renderer/tools-companion-part.js";
 import type { ToolIntent } from "../links.js";
-import { whisperIconPlacement } from "./renderer/icon-placement.js";
-import { whisperWindowPlacement } from "./renderer/window-placement.js";
 import { whispersLink } from "./renderer/link.js";
 import { createWhisperSurface } from "./renderer/whisper-surface.js";
 
 type Surface = ReturnType<typeof createWhisperSurface>;
+
+/** The icon's old browser storage entry: a corner place marked with its format. */
+function parseStoredIconPlace(stored: string | null): CornerPosition | null {
+  if (stored === null) return null;
+  let value: unknown;
+  try { value = JSON.parse(stored); } catch { return null; }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const { formatVersion, ...place } = value as Record<string, unknown>;
+  return formatVersion === 1 ? readCornerPlacement(place) ?? null : null;
+}
 
 function startWhispers({ game, settings }: FeatureBlocks<"whispers">, session: WhisperSession, shown: (surface: Surface | null) => void) {
   const stopListening = game.chat.messages.subscribe((batch) => {
     if (batch !== null) session.observe(batch.messages, batch.missed);
   });
   session.setAvailable(true);
-  const surface = createWhisperSurface(document.body, session, { iconPlacement: whisperIconPlacement(settings), placement: whisperWindowPlacement(settings) });
+  const surface = createWhisperSurface(document.body, session, {
+    iconPlacement: settingPlacement({ key: "whispersIconPosition", storedKey: "gwonmac.whispers-icon-placement", parse: parseStoredIconPlace, settings }),
+    placement: settingPlacement({ key: "whispersWindowPosition", storedKey: "gwonmac.whispers-window-placement", parse: parseFloatingWindowPlacement, settings }),
+  });
   const stopIcon = settings.subscribe(({ whispersIcon }) => surface.setIconShown(whispersIcon));
   shown(surface);
   return {

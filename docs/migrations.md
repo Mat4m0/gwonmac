@@ -50,13 +50,14 @@ their data.
   localStorage (`gwonmac.whispers-icon-placement`) into the
   `whispersIconPosition` setting. While the setting is unset, Whispers reads
   the old entry once as its first value, saves it in settings and removes the
-  entry (`app/features/whispers/renderer/icon-placement.ts`).
+  entry (`app/renderer/setting-placement.ts`).
 - Introduced: 2026-11-22 with plan step 5.3 (Whispers on the Feature platform).
 - Depends on it: players who moved the icon before this change.
-- Remove when: two Stable releases after the change have shipped. Delete
-  `takeStoredPlace` and its call, its exemption in
-  `tests/policy/source-saved-login-surface.test.ts`, and this entry; an
-  unmoved icon simply starts at its default place.
+- Remove when: two Stable releases after the change have shipped. Delete the
+  icon's `storedKey` and parser and this entry; an unmoved icon simply starts
+  at its default place. The last of the three place entries to go also removes
+  `takeStoredPlace`, `moved` and `PLACEMENT_MOVES` in
+  `tests/policy/source-saved-login-surface.test.ts`.
 
 ## Whispers panel place from localStorage
 
@@ -64,14 +65,13 @@ their data.
   localStorage (`gwonmac.whispers-window-placement`) into the
   `whispersWindowPosition` setting. While the setting is unset, Whispers reads
   the old entry once as its first value, saves it in settings and removes the
-  entry (`app/features/whispers/renderer/window-placement.ts`).
+  entry (`app/renderer/setting-placement.ts`).
 - Introduced: 2026-11-22 with plan step 5.6 (platform special cases).
 - Depends on it: players who moved or resized the Whispers panel before this
   change.
-- Remove when: two Stable releases after the change have shipped. Delete
-  `takeStoredPlace`, `moved` and their calls, the file's entry in
-  `PLACEMENT_MOVES` in `tests/policy/source-saved-login-surface.test.ts`, and
-  this entry, and let the HUB-109 spec in
+- Remove when: two Stable releases after the change have shipped. Delete the
+  panel's `storedKey` (see the icon entry for the shared code) and this entry,
+  and let the HUB-109 spec in
   `app/ui/tools/tests/hub-navigation-window.spec.ts` seed the setting instead of
   the old entry; an unmoved panel simply opens at its default place.
 
@@ -81,13 +81,12 @@ their data.
   localStorage (`gwonmac.trade-window-placement`) into the
   `tradeChatWindowPosition` setting. While the setting is unset, Trade Chat
   reads the old entry once as its first value, saves it in settings and
-  removes the entry (`app/features/trade-chat/renderer/window-placement.ts`).
+  removes the entry (`app/renderer/setting-placement.ts`).
 - Introduced: 2026-11-22 with plan step 5.4 (Trade Chat on the Feature platform).
 - Depends on it: players who moved or resized the Trade window before this change.
-- Remove when: two Stable releases after the change have shipped. Delete
-  `takeStoredPlace`, `moved` and their calls, the file's entry in
-  `PLACEMENT_MOVES` in `tests/policy/source-saved-login-surface.test.ts`, and
-  this entry; an unmoved window simply opens at its default place.
+- Remove when: two Stable releases after the change have shipped. Delete the
+  window's `storedKey` (see the icon entry for the shared code) and this entry;
+  an unmoved window simply opens at its default place.
 
 ## Read aliases for old player data
 

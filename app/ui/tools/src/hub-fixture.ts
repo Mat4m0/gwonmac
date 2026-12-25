@@ -24,7 +24,8 @@ import { featureLinks, hubLinks, onLinksChange, provideLink } from '../../../ren
 // eslint-disable-next-line no-restricted-imports
 import { whispersLink } from '../../../features/whispers/renderer/link';
 // eslint-disable-next-line no-restricted-imports
-import { whisperWindowPlacement } from '../../../features/whispers/renderer/window-placement';
+import { settingPlacement } from '../../../renderer/setting-placement';
+import { parseFloatingWindowPlacement } from '../../../shared/ui/window-placement';
 import { mountHubView } from './hub/embedded';
 // eslint-disable-next-line no-restricted-imports
 import { installSurfaceController } from '../../../renderer/surface-controller';
@@ -302,7 +303,7 @@ export function mountHubFixture(target: HTMLElement) {
     listener(settings); const changed = () => listener(settings);
     window.addEventListener('gw:tools-settings', changed); return () => window.removeEventListener('gw:tools-settings', changed);
   } };
-  mountWhispers(messenger, { session, toggle: toggleWhispers, placement: whisperWindowPlacement(settingsBlock), iconPlacement: {
+  mountWhispers(messenger, { session, toggle: toggleWhispers, placement: settingPlacement({ key: 'whispersWindowPosition', storedKey: 'gwonmac.whispers-window-placement', parse: parseFloatingWindowPlacement, settings: settingsBlock }), iconPlacement: {
     subscribe: listener => { listener(iconPosition); return () => {}; }, save: position => { iconPosition = position; } } });
   // Whispers' link, as its companion part provides it; every name Trade opens is recorded for the specs.
   const link = whispersLink(session, toggleWhispers);
