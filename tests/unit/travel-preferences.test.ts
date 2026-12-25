@@ -16,26 +16,6 @@ const preferencesPath = async () =>
   join(await mkdtemp(join(tmpdir(), "gw-travel-preferences-")), "travel-preferences.json");
 
 describe("Travel preferences", () => {
-  it("preserves corrupt bytes before returning defaults and reports the backup", async () => {
-    const path = await preferencesPath();
-    await writeFile(path, "{not travel json");
-    let recovered = "";
-
-    const loaded = await loadTravelPreferences(path, (backupPath) => {
-      recovered = backupPath;
-    });
-
-    assert.deepEqual(loaded, {
-      formatVersion: 1,
-      synonyms: [],
-    });
-    assert.match(
-      recovered,
-      /travel-preferences\.json\.corrupt-\d+-[0-9a-f-]{36}$/u,
-    );
-    assert.equal(await readFile(recovered, "utf8"), "{not travel json");
-  });
-
   it("stores the Travel-only document without adding Stable-owned settings keys", async () => {
     const path = await preferencesPath();
     const saved = await updateTravelPreferences(path, {

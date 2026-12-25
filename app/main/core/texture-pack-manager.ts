@@ -16,6 +16,7 @@ import {
 } from "../../shared/texture-packs.js";
 import { writeAtomicJson } from "./atomic-file.js";
 import { decodeDds, type DecodedTexture } from "./dds.js";
+import { readJsonDocument, setAside } from "./json-document.js";
 import { Mutex } from "./mutex.js";
 import { readTpf, TpfError } from "./tpf.js";
 
@@ -66,6 +67,12 @@ function parseSelection(value: unknown): Selection {
     throw new Error("texture pack selection is invalid");
   }
   return { formatVersion: 1, selectedPackId: source.selectedPackId as string | null };
+}
+
+/** A file system failure other than absence: it says nothing about what is stored. */
+function isReadError(error: unknown): boolean {
+  const { code, syscall } = error as NodeJS.ErrnoException;
+  return syscall !== undefined && code !== "ENOENT";
 }
 
 function displayName(filePath: string): string {
@@ -195,29 +202,46 @@ export class TexturePackManager {
       mkdir(this.paths.packs, { recursive: true, mode: DIRECTORY_MODE }),
       mkdir(this.paths.staging, { recursive: true, mode: DIRECTORY_MODE }),
     ]);
+    const none: Selection = { formatVersion: 1, selectedPackId: null };
+    // False while the stored choice, or the pack it names, cannot be read. Nothing is then
+    // written, so the choice is still there on the next start.
+    let known = true;
     try {
-      this.selection = parseSelection(JSON.parse((await readFile(this.paths.selection)).toString("utf8")) as unknown);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-        await rename(this.paths.selection, `${this.paths.selection}.corrupt-${Date.now()}`).catch(() => undefined);
-      }
-      await this.saveSelection(null);
+      this.selection = await readJsonDocument(this.paths.selection, {
+        parse: parseSelection,
+        empty: none,
+        damaged: setAside(this.paths.selection, none),
+      });
+    } catch {
+      known = false;
     }
+    const chosen = this.selection.selectedPackId;
     const discovered: TexturePackSummary[] = [];
     for (const entry of await readdir(this.paths.packs, { withFileTypes: true })) {
       if (!entry.isDirectory() || !packId(entry.name)) continue;
+      const unreadable = (error: unknown) => {
+        if (entry.name === chosen && isReadError(error)) known = false;
+      };
       try {
         const directory = path.join(this.paths.packs, entry.name);
         const metadata = parseSummary(JSON.parse((await readFile(path.join(directory, "metadata.json"))).toString("utf8")) as unknown);
         if (metadata.id !== entry.name) continue;
-        const status = await this.sourceExists(directory) ? "ready" as const : "missing-source" as const;
+        const status = await access(path.join(directory, "source.tpf"), constants.R_OK).then(
+          () => "ready" as const,
+          (error: unknown) => {
+            unreadable(error);
+            return "missing-source" as const;
+          },
+        );
         discovered.push({ ...metadata, status });
-      } catch {
+      } catch (error) {
         // A user-modified directory is not an installed pack.
+        unreadable(error);
       }
     }
     this.packs = discovered.sort((left, right) => left.importedAt.localeCompare(right.importedAt));
-    if (!this.packs.some((pack) => pack.id === this.selection.selectedPackId && pack.status === "ready")) {
+    if (!known) this.selection = none;
+    else if (!this.packs.some((pack) => pack.id === this.selection.selectedPackId && pack.status === "ready")) {
       await this.saveSelection(null);
     }
   }
@@ -303,7 +327,9 @@ export class TexturePackManager {
         await this.ensureRuntime(id);
         this.leases.set(id, (this.leases.get(id) ?? 0) + 1);
         return id;
-      } catch {
+      } catch (error) {
+        // A pack that cannot be read right now sits this window out and stays selected.
+        if (isReadError(error)) return null;
         await this.saveSelection(null);
         this.changed();
         return null;
@@ -338,15 +364,6 @@ export class TexturePackManager {
 
   private packDirectory(id: string): string {
     return path.join(this.paths.packs, id);
-  }
-
-  private async sourceExists(directory: string): Promise<boolean> {
-    try {
-      await access(path.join(directory, "source.tpf"), constants.R_OK);
-      return true;
-    } catch {
-      return false;
-    }
   }
 
   private async ensureRuntime(id: string): Promise<void> {

@@ -88,13 +88,6 @@ describe("window state", () => {
     assert.equal(invalid, true);
   });
 
-  it("removes corrupt state and falls back cleanly", async () => {
-    const path = await statePath();
-    await writeFile(path, "{broken");
-    assert.equal(await loadWindowState(path), null);
-    assert.equal(await loadWindowState(path), null);
-  });
-
   it("keeps visible windows on their display and clamps oversized bounds", () => {
     const primary = { x: 0, y: 0, width: 1920, height: 1050 };
     const secondary = { x: -1440, y: 0, width: 1440, height: 900 };

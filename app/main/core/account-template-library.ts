@@ -8,7 +8,6 @@
  * names. The canonical library is the sole durable commit. Single Account data
  * never enters this owner except as an explicit setup snapshot.
  */
-import { readFile } from "node:fs/promises";
 import type { AccountTemplateLibrary } from "../../shared/accounts-contracts.js";
 import type { TemplateExportEntry } from "../../shared/template-contracts.js";
 import { AppError } from "../../shared/errors.js";
@@ -18,6 +17,8 @@ import {
   writeAtomicJson,
   writeAtomicJsonExclusive,
 } from "./atomic-file.js";
+import { preserveCorruptDocument } from "./corrupt-document.js";
+import { readJsonDocument } from "./json-document.js";
 
 const DOCUMENT_MODE = 0o600;
 
@@ -39,17 +40,24 @@ function parseLibrary(value: unknown): AccountTemplateLibrary {
   };
 }
 
+/**
+ * The stored library; empty when there is none; null ("no library") when the file is damaged.
+ *
+ * A damaged file is copied aside and left in place until the next save replaces it. It is never
+ * answered with an empty library, now or on the next start: a game window makes its template
+ * folder match the library it gets, and that folder may hold the last good copy.
+ */
 export async function loadAccountTemplateLibrary(
   filePath: string,
-): Promise<AccountTemplateLibrary> {
-  try {
-    return parseLibrary(JSON.parse(await readFile(filePath, "utf8")) as unknown);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return { revision: 0, entries: [] };
-    }
-    throw error;
-  }
+): Promise<AccountTemplateLibrary | null> {
+  return readJsonDocument<AccountTemplateLibrary | null>(filePath, {
+    parse: parseLibrary,
+    empty: { revision: 0, entries: [] },
+    damaged: async ({ bytes }) => {
+      await preserveCorruptDocument(filePath, bytes, DOCUMENT_MODE);
+      return null;
+    },
+  });
 }
 
 export async function saveAccountTemplateLibrary(
@@ -166,7 +174,8 @@ type UnconfirmedSession = SubmittedSession & Readonly<{ status: "unconfirmed" }>
 type TemplateSession = ReadySession | CommittedSession | UnconfirmedSession;
 
 export interface AccountTemplateSessionPersistence {
-  loadLatest(): Promise<AccountTemplateLibrary>;
+  /** Null when the stored library is damaged; the next publication replaces it. */
+  loadLatest(): Promise<AccountTemplateLibrary | null>;
   publish(library: AccountTemplateLibrary): Promise<AccountTemplateLibrary>;
 }
 
@@ -217,7 +226,7 @@ export class AccountTemplateSessions<Owner extends object> {
           "Shared template publication is unconfirmed; reload before saving changed templates",
         );
       }
-      const latest = await persistence.loadLatest();
+      const latest = await persistence.loadLatest() ?? session.merged;
       try {
         // The first rename happened. Re-publish the latest canonical value,
         // rather than merging the same local delta twice, so another window's
@@ -240,10 +249,13 @@ export class AccountTemplateSessions<Owner extends object> {
     }
 
     const latest = await persistence.loadLatest();
-    const merged: AccountTemplateLibrary = {
-      revision: latest.revision + 1,
-      entries: reconcileAccountTemplates(session.base, latest.entries, submitted),
-    };
+    // With no readable library to merge into, this window's templates are all of it.
+    const merged: AccountTemplateLibrary = latest === null
+      ? { revision: 1, entries: submitted }
+      : {
+          revision: latest.revision + 1,
+          entries: reconcileAccountTemplates(session.base, latest.entries, submitted),
+        };
     try {
       const committed = await persistence.publish(merged);
       this.#sessions.set(owner, {

@@ -6,7 +6,7 @@
  * file publisher.
  */
 import { randomUUID } from "node:crypto";
-import { readFile, rename } from "node:fs/promises";
+import { rename } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import {
   LEGACY_PRIMARY_PROFILE_ID,
@@ -22,38 +22,37 @@ import {
 } from "../../shared/multiple-accounts.js";
 import { AppError } from "../../shared/errors.js";
 import { writeAtomicJson } from "./atomic-file.js";
+import { readJsonDocument } from "./json-document.js";
 
 const DOCUMENT_MODE = 0o600;
 
-async function readDocument(path: string): Promise<unknown | null> {
-  let text: string;
-  try {
-    text = await readFile(path, "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw error;
-  }
-  try {
-    return JSON.parse(text) as unknown;
-  } catch (error) {
-    throw new AppError(
-      path.endsWith("launcher-mode.json") ? "bad_launcher_mode" : "bad_multi_workspace",
-      "account-mode data is not valid JSON",
-      { cause: error },
-    );
-  }
+/** Account documents are never moved or replaced when damaged: startup offers Retry or Quit. */
+async function readDocument<Document>(
+  path: string,
+  parse: (value: unknown) => Document,
+): Promise<Document | null> {
+  return readJsonDocument<Document | null>(path, {
+    parse,
+    empty: null,
+    damaged: ({ cause }) => {
+      if (!(cause instanceof SyntaxError)) throw cause;
+      throw new AppError(
+        path.endsWith("launcher-mode.json") ? "bad_launcher_mode" : "bad_multi_workspace",
+        "account-mode data is not valid JSON",
+        { cause },
+      );
+    },
+  });
 }
 
 export async function loadAccountMode(path: string): Promise<AccountMode> {
-  const value = await readDocument(path);
-  return value === null ? "single" : parseLauncherMode(value).mode;
+  return (await readDocument(path, parseLauncherMode))?.mode ?? "single";
 }
 
 export async function loadMultiWorkspace(
   path: string,
 ): Promise<MultiWorkspace | null> {
-  const value = await readDocument(path);
-  return value === null ? null : parseMultiWorkspace(value);
+  return readDocument(path, parseMultiWorkspace);
 }
 
 export async function saveMultiWorkspace(

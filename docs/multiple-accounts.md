@@ -65,6 +65,14 @@ preferences were reset** pending across restarts until the player dismisses
 the recovery notices. Ordinary read failures remain fatal and are never
 treated as corruption.
 
+Every other stored JSON document follows the same split (`json-document.ts`):
+only damaged content is set aside, never a file that could not be read. A
+damaged `templates.json` is copied to a backup and stays in place until the
+next save replaces it. The account starts without a library, so the game keeps
+its own template files; an empty library would delete them. When the library
+cannot be read at all, the account also starts, and that window saves no
+templates.
+
 The guided launcher tour has been removed. Existing `introductionVersion`
 fields are ignored on load and disappear on the next presentation save.
 
