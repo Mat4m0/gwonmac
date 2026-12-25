@@ -4,7 +4,6 @@ import { BUILD_CHECK_FAILED } from "@shared/contracts";
 import type { FeatureId } from "@shared/feature-contracts";
 import type { GlobalTool, LauncherNativeApi, LauncherSnapshot } from "@shared/launcher-contracts";
 import FeaturesView from "./FeaturesView.vue";
-import { cardFeature } from "../features";
 import { fixtureFacts, fixtureFeatureChecksFor, fixtureSnapshot } from "../fixtures";
 
 type Tools = LauncherSnapshot["tools"];
