@@ -398,7 +398,9 @@ The main process owns these native stores:
 Each game window stores its normal bounds, mode, and display work area in its
 window-state document. Restore keeps the window's relative size and position
 when display resolution, scaling, or usable space changes. A missing display
-falls back to the primary display. Restore never opens a window off-screen.
+falls back to the primary display. Restore never opens a window off-screen. A
+damaged document is moved aside; one that cannot be read is left alone and the
+window opens without it.
 
 Each game renderer owns one Guild Wars IDBFS mount under its isolated
 `gw://app` session. The mount contains game preferences, templates,

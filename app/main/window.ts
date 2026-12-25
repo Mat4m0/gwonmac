@@ -172,8 +172,12 @@ export async function prepareWindowState(
   statePath = gamePaths().windowState,
   newWindowOrdinal?: number,
 ): Promise<boolean> {
+  // A placement that cannot be read right now must not stop the account from opening.
   const loaded = await loadWindowState(statePath, () => {
     logEvent({ k: "window.stateCorruptCleared" }, diagnosticOwnerId);
+  }).catch((error: unknown) => {
+    console.error("Window placement could not be restored", errorCode(error));
+    return null;
   });
   const restored = loaded
     ? fitWindowStateToDisplays(loaded, workAreas(), primaryWorkArea())

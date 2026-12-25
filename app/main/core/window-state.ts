@@ -11,13 +11,14 @@
  * opening off-screen, while one that still overlaps a display keeps its
  * position clamped inside that display's work area.
  *
- * A file this build cannot read is deleted and reported rather than
+ * A file this build cannot read is moved aside and reported rather than
  * reinterpreted: failing to restore a window must never mean failing to open
  * one.
  */
-import { readFile, unlink } from "node:fs/promises";
+import { unlink } from "node:fs/promises";
 import { AppError } from "../../shared/errors.js";
 import { writeAtomicJson } from "./atomic-file.js";
+import { readJsonDocument, setAside } from "./json-document.js";
 
 export interface WindowBounds {
   x: number;
@@ -123,20 +124,11 @@ export async function loadWindowState(
   path: string,
   onInvalid?: () => void | Promise<void>,
 ): Promise<RestorableWindowState | null> {
-  let text: string;
-  try {
-    text = await readFile(path, "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw error;
-  }
-  try {
-    return parseWindowState(JSON.parse(text));
-  } catch {
-    await clearWindowState(path);
-    await onInvalid?.();
-    return null;
-  }
+  return readJsonDocument<RestorableWindowState | null>(path, {
+    parse: parseWindowState,
+    empty: null,
+    damaged: setAside(path, null, () => onInvalid?.()),
+  });
 }
 
 export async function saveWindowState(
