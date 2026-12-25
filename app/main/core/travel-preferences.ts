@@ -2,7 +2,6 @@
  * Owns durable Travel preferences in travel-preferences.json, beside
  * settings.json.
  */
-import { readFile } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import {
   DEFAULT_TRAVEL_PREFERENCES,
@@ -11,7 +10,7 @@ import {
   type TravelPreferencesPatch,
 } from "../../shared/travel-preferences.js";
 import { writeAtomicJson } from "./atomic-file.js";
-import { quarantineCorruptDocument } from "./corrupt-document.js";
+import { readJsonDocument, setAside } from "./json-document.js";
 import {
   parseTravelPreferencesV1,
   serializeTravelPreferencesV1,
@@ -26,26 +25,12 @@ async function readTravelPreferences(
   path: string,
   onRecovered?: (backupPath: string) => void | Promise<void>,
 ): Promise<TravelPreferencesRead> {
-  let text: string;
-  try {
-    text = await readFile(path, "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return { preferences: DEFAULT_TRAVEL_PREFERENCES };
-    }
-    throw error;
-  }
-  let stored: unknown;
-  let preferences: TravelPreferencesDocument;
-  try {
-    stored = JSON.parse(text) as unknown;
-    preferences = parseTravelPreferencesV1(stored);
-  } catch {
-    const backupPath = await quarantineCorruptDocument(path);
-    if (backupPath) await onRecovered?.(backupPath);
-    return { preferences: DEFAULT_TRAVEL_PREFERENCES };
-  }
-  return { preferences, stored };
+  const fallback: TravelPreferencesRead = { preferences: DEFAULT_TRAVEL_PREFERENCES };
+  return readJsonDocument<TravelPreferencesRead>(path, {
+    parse: (stored) => ({ preferences: parseTravelPreferencesV1(stored), stored }),
+    empty: fallback,
+    damaged: setAside(path, fallback, onRecovered),
+  });
 }
 
 export async function loadTravelPreferences(

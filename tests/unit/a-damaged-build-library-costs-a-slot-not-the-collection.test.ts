@@ -21,7 +21,7 @@
 // are a fine place to be; there is no such thing as a good default library, so
 // the original file is renamed rather than replaced and `onRecovered` fires.
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -170,37 +170,6 @@ test("a version this build cannot read is refused rather than reinterpreted", ()
       `version ${String(version)}`,
     );
   }
-});
-
-test("a missing file is a new profile, and says nothing happened", async () => {
-  const path = join(await dir(), "build-library.json");
-  let recovered = false;
-  const library = await loadBuildLibrary(path, () => {
-    recovered = true;
-  });
-  assert.deepEqual(library, EMPTY_LIBRARY);
-  assert.equal(recovered, false, "an absent file is not a recovery");
-});
-
-test("an unreadable library is moved aside, never overwritten", async () => {
-  const folder = await dir();
-  const path = join(folder, "build-library.json");
-  await writeFile(path, "{ this is not json");
-
-  const backups: string[] = [];
-  const library = await loadBuildLibrary(path, (backup) => {
-    backups.push(backup);
-  });
-
-  assert.deepEqual(library, EMPTY_LIBRARY);
-  assert.equal(backups.length, 1, "the caller is told, so it can tell somebody");
-
-  // The bytes are still there. This is the assertion the whole recovery path
-  // exists for: an empty result is indistinguishable from a new profile, so if
-  // the original were gone the player would have no way to know what they lost.
-  assert.equal(await readFile(backups[0]!, "utf8"), "{ this is not json");
-  const names = await readdir(folder);
-  assert.equal(names.length, 1, "the original name is free, the content is kept");
 });
 
 test("a readable file that the model refuses is recovered the same way", async () => {

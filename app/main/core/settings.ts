@@ -15,7 +15,6 @@
  * because a silently ignored key is indistinguishable to the renderer from a
  * setting that did not stick.
  */
-import { readFile } from "node:fs/promises";
 import type { AppSettingsPatch, RendererSettingsPatch } from "../../shared/contracts.js";
 import {
   DEFAULT_SETTINGS,
@@ -26,7 +25,8 @@ import {
 } from "../../shared/settings/index.js";
 import { AppError } from "../../shared/errors.js";
 import { writeAtomicJson } from "./atomic-file.js";
-import { preserveCorruptDocument, quarantineCorruptDocument } from "./corrupt-document.js";
+import { preserveCorruptDocument } from "./corrupt-document.js";
+import { readJsonDocument, setAside } from "./json-document.js";
 
 const SETTINGS_KEYS = new Set<string>(SETTING_KEYS);
 const SETTINGS_FORMAT = 1;
@@ -126,30 +126,22 @@ export async function loadSettings(
   path: string,
   onRecovered?: (recovery: SettingsRecovery) => void | Promise<void>,
 ): Promise<AppSettings> {
-  let text: string;
-  try {
-    text = await readFile(path, "utf8");
-  } catch (e) {
-    const err = e as NodeJS.ErrnoException;
-    if (err.code === "ENOENT") return { ...DEFAULT_SETTINGS };
-    throw e;
-  }
-  let document: Readonly<Record<string, unknown>>;
-  try {
-    document = settingsDocument(JSON.parse(text));
-  } catch {
-    const backupPath = await quarantineCorruptDocument(path);
-    if (backupPath) await onRecovered?.({ kind: "file", backupPath });
-    return { ...DEFAULT_SETTINGS };
-  }
-  const { settings, unreadable } = readSettings(document);
+  const stored = await readJsonDocument<
+    Readonly<{ document: Readonly<Record<string, unknown>>; bytes: Buffer }> | null
+  >(path, {
+    parse: (value, bytes) => ({ document: settingsDocument(value), bytes }),
+    empty: null,
+    damaged: setAside(path, null, (backupPath) => onRecovered?.({ kind: "file", backupPath })),
+  });
+  if (!stored) return { ...DEFAULT_SETTINGS };
+  const { settings, unreadable } = readSettings(stored.document);
   if (unreadable.length === 0) return settings;
   // The repair is written only after the original is preserved. A failed
   // write (disk full, no permission) must not stop startup: the repaired
   // values still apply for this run, and the next load tries again.
   let backupPath: string | null = null;
   try {
-    backupPath = await preserveCorruptDocument(path, text);
+    backupPath = await preserveCorruptDocument(path, stored.bytes);
     await saveSettings(path, settings);
   } catch {
     // Reported below like a successful repair; nothing else to undo.

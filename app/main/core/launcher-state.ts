@@ -3,7 +3,6 @@
  * profiles, Tools, downloads, updates, and runtime launch state so those
  * canonical owners cannot be shadowed by a second writable model.
  */
-import { readFile } from "node:fs/promises";
 import type {
   LauncherContentKind,
   LauncherInstallationKind,
@@ -16,6 +15,7 @@ import type { ProfileId } from "../../shared/multiple-accounts.js";
 import { parseProfileId } from "../../shared/multiple-accounts.js";
 import { writeAtomicJson } from "./atomic-file.js";
 import { preserveCorruptDocument } from "./corrupt-document.js";
+import { readJsonDocument } from "./json-document.js";
 import { Mutex } from "./mutex.js";
 
 const FORMAT_VERSION = 1;
@@ -161,35 +161,28 @@ export async function loadOrCreateLauncherState(
   path: string,
   kind: LauncherInstallationKind,
 ): Promise<LoadedLauncherState> {
-  let bytes: Buffer;
-  try {
-    bytes = await readFile(path);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      const document = defaults(kind);
+  const stored = await readJsonDocument<LoadedLauncherState | null>(path, {
+    parse: (value) => ({ document: parseLauncherState(value) }),
+    empty: null,
+    damaged: async ({ bytes }) => {
+      // Copy first. Renaming the source before publishing defaults creates a
+      // crash window where the next launch sees an absent document and can
+      // incorrectly classify an existing installation as fresh.
+      await preserveCorruptDocument(path, bytes, DOCUMENT_MODE);
+      // An invalid document makes the original install kind uncertain. Treat
+      // it as migrated and skip forced setup so recovery cannot trap a player.
+      const document = defaults(
+        kind === "fresh" ? "migrated-single" : kind,
+        true,
+      );
       await writeAtomicJson(path, document, DOCUMENT_MODE);
       return { document };
-    }
-    throw error;
-  }
-
-  try {
-    const document = parseLauncherState(JSON.parse(bytes.toString("utf8")) as unknown);
-    return { document };
-  } catch {
-    // Copy first. Renaming the source before publishing defaults creates a
-    // crash window where the next launch sees an absent document and can
-    // incorrectly classify an existing installation as fresh.
-    await preserveCorruptDocument(path, bytes, DOCUMENT_MODE);
-    // An invalid document makes the original install kind uncertain. Treat
-    // it as migrated and skip forced setup so recovery cannot trap a player.
-    const document = defaults(
-      kind === "fresh" ? "migrated-single" : kind,
-      true,
-    );
-    await writeAtomicJson(path, document, DOCUMENT_MODE);
-    return { document };
-  }
+    },
+  });
+  if (stored) return stored;
+  const document = defaults(kind);
+  await writeAtomicJson(path, document, DOCUMENT_MODE);
+  return { document };
 }
 
 export class LauncherStateStore {
