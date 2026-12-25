@@ -12,7 +12,8 @@ import {
 import { cartographyWalkabilityStyleFingerprint } from "./cartography-paint.js";
 import { createInverseMaskPainter } from "./inverse-mask-painter.js";
 import { createCartographyGridLayer, type CartographyGridLayer, type CartographyGridLayerSnapshot } from "./cartography-grid-layer.js";
-import { cartographyCellAt } from "./cartography-grid-projection.js";
+import { CARTOGRAPHY_CELL_MAP_UNITS, cartographyCellAt } from "./cartography-grid-projection.js";
+import { GAME_UNITS_PER_MAP_UNIT } from "./map-projections.js";
 import { cartographyGridStyleFingerprint } from "./cartography-paint.js";
 import type { WalkableTerrainSurface } from "./walkable-terrain-surface.js";
 import { paintRoute, type RouteDrawing } from "./route-paint.js";
@@ -97,7 +98,7 @@ export function createNativeCompassTerrainLayer(exports: WebAssembly.Exports, do
         width: Number(width.value), height: Number(height.value), scaleX: input.scaleX, scaleY: input.scaleY,
         dpr: document.defaultView?.devicePixelRatio ?? 1 });
       if (tile === null || ![input.anchorX, input.anchorY].every(Number.isFinite)) { hide(); outcome = "unavailable"; return; }
-      const currentCell = cartographyCellAt(input.anchorX + Number(cameraX.value) / 96, input.anchorY - Number(cameraY.value) / 96);
+      const currentCell = cartographyCellAt(input.anchorX + Number(cameraX.value) / GAME_UNITS_PER_MAP_UNIT, input.anchorY - Number(cameraY.value) / GAME_UNITS_PER_MAP_UNIT);
       const inspectionRadius = input.cartography ? input.inspectionRadius ?? 0 : 0;
       const inspectionKey = inspectionRadius > 0 && currentCell ? `${inspectionRadius}:${currentCell.x}:${currentCell.y}` : "off";
       const key = [inspectionKey, input.area, input.version, tile.left, tile.top, tile.size, tile.cssWorldScale,
@@ -106,10 +107,10 @@ export function createNativeCompassTerrainLayer(exports: WebAssembly.Exports, do
           cartographyGridStyleFingerprint(input.cartography.style), input.cartography.opacity].join(":") : "no-grid",
         input.route?.version ?? "no-route"].join(":");
       if (key === version && Number(serial.value) === nextSerial && Number(area.value) === input.area) return;
-      const mapLeft = input.anchorX + tile.left / 96;
-      const mapTop = input.anchorY - tile.top / 96;
+      const mapLeft = input.anchorX + tile.left / GAME_UNITS_PER_MAP_UNIT;
+      const mapTop = input.anchorY - tile.top / GAME_UNITS_PER_MAP_UNIT;
       const logicalSize = tile.size / tile.paintScale;
-      const mapScale = tile.cssWorldScale * 96;
+      const mapScale = tile.cssWorldScale * GAME_UNITS_PER_MAP_UNIT;
       const canvas = input.terrain === null || input.opacity <= 0 ? painter.canvas : painter.draw({ terrain: input.terrain, version: input.version, style: input.style, opacity: input.opacity,
         projection: {
           box: {left: 0, top: 0, width: logicalSize, height: logicalSize}, clip: {kind: "rectangle"},
@@ -124,12 +125,12 @@ export function createNativeCompassTerrainLayer(exports: WebAssembly.Exports, do
         blank?.setTransform(1, 0, 0, 1, 0, 0); blank?.clearRect(0, 0, tile.size, tile.size);
       }
       if (input.cartography) {
-        const span = NATIVE_COMPASS_TERRAIN_WORLD_SPAN / 96;
+        const span = NATIVE_COMPASS_TERRAIN_WORLD_SPAN / GAME_UNITS_PER_MAP_UNIT;
         if (currentCell) grid.update({ ...input.cartography, hoveredCell: inspectionRadius > 0 ? currentCell : null, revealRadius: inspectionRadius, reachRadius: 0,
           projection: { surface: "compass", box: {left: 0, top: 0, width: logicalSize, height: logicalSize},
             clip: {kind: "rectangle"}, transform: {a: mapScale, b: 0, c: 0, d: mapScale, e: -mapLeft * mapScale, f: -mapTop * mapScale},
-            firstCellX: Math.floor(mapLeft / 32), lastCellX: Math.floor((mapLeft + span) / 32),
-            firstCellY: Math.floor(mapTop / 32), lastCellY: Math.floor((mapTop + span) / 32), currentCell,
+            firstCellX: Math.floor(mapLeft / CARTOGRAPHY_CELL_MAP_UNITS), lastCellX: Math.floor((mapLeft + span) / CARTOGRAPHY_CELL_MAP_UNITS),
+            firstCellY: Math.floor(mapTop / CARTOGRAPHY_CELL_MAP_UNITS), lastCellY: Math.floor((mapTop + span) / CARTOGRAPHY_CELL_MAP_UNITS), currentCell,
           },
         });
         else grid.hide();

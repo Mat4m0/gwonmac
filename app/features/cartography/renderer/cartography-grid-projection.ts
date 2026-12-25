@@ -4,13 +4,11 @@
  * source of truth across Compass and Mission Map presentation.
  */
 import type {
-  CompassFrameSnapshot,
   MissionMapFrameSnapshot,
   WorldMapFrameSnapshot,
 } from "../../../shared/cartography-spike.js";
 import type { ScreenBox } from "./frame-placement.js";
 import {
-  projectMapUnitsToCompass,
   projectMapUnitsToMissionMap,
   projectMapUnitsToWorldMap,
   type MaskTransform,
@@ -18,27 +16,15 @@ import {
 
 export const CARTOGRAPHY_CELL_MAP_UNITS = 32;
 const CELL_EPSILON = 1 / 64;
-const COMPASS_CELL_RADIUS = 3;
 const MAX_GRID_AXIS_CELLS = 1_024;
 
 export type CartographyCell = Readonly<{ x: number; y: number }>;
 export type CartographyRevealRadius = 0 | 1 | 3;
 
-export type CompassCartographyAnchor = Readonly<{
-  generation: number;
-  playerMapX: number;
-  playerMapY: number;
-}>;
-
 export type CartographyGridProjection = Readonly<{
   box: ScreenBox;
   transform: MaskTransform;
-  clip: Readonly<{ kind: "rectangle" }> | Readonly<{
-    kind: "circle";
-    centerX: number;
-    centerY: number;
-    radius: number;
-  }>;
+  clip: Readonly<{ kind: "rectangle" }>;
   firstCellX: number;
   lastCellX: number;
   firstCellY: number;
@@ -185,62 +171,5 @@ export function projectCartographyGridToWorldMap(input: Readonly<{
     lastCellY,
     currentCell,
     surface: "world-map",
-  });
-}
-
-/** Conservative cell size used for stable level-of-detail selection. */
-export function cartographyCellPixelSize(projection: CartographyGridProjection): number {
-  const { a, b, c, d } = projection.transform;
-  return Math.min(Math.hypot(a, b), Math.hypot(c, d)) * CARTOGRAPHY_CELL_MAP_UNITS;
-}
-
-/**
- * Project a small local grid through the rotating Compass. The absolute phase
- * comes from a currently certified world-map coordinate; the Compass
- * contributes only its certified camera basis.
- */
-export function projectCartographyGridToCompass(input: Readonly<{
-  frame: CompassCartographyAnchor;
-  compass: CompassFrameSnapshot;
-  box: ScreenBox;
-}>): CartographyGridProjection | null {
-  const { frame: anchor, compass, box } = input;
-  const directionLength = Math.hypot(
-    compass.compassDirectionX,
-    compass.compassDirectionY,
-  );
-  if (
-    anchor.generation !== compass.generation
-    || !Number.isFinite(anchor.playerMapX)
-    || !Number.isFinite(anchor.playerMapY)
-    || compass.status !== 1
-    || !compass.visible
-    || !Number.isFinite(directionLength)
-    || directionLength < 0.99
-    || directionLength > 1.01
-    || ![box.left, box.top, box.width, box.height].every(Number.isFinite)
-    || box.width <= 0
-    || box.height <= 0
-  ) return null;
-  const currentCell = cartographyCellAt(anchor.playerMapX, anchor.playerMapY);
-  if (currentCell === null) return null;
-  const mapProjection = projectMapUnitsToCompass({
-    box,
-    playerMapX: anchor.playerMapX,
-    playerMapY: anchor.playerMapY,
-    directionX: compass.compassDirectionX,
-    directionY: compass.compassDirectionY,
-  });
-  if (mapProjection === null) return null;
-  return Object.freeze({
-    box,
-    transform: mapProjection.transform,
-    clip: mapProjection.clip,
-    firstCellX: currentCell.x - COMPASS_CELL_RADIUS,
-    lastCellX: currentCell.x + COMPASS_CELL_RADIUS,
-    firstCellY: currentCell.y - COMPASS_CELL_RADIUS,
-    lastCellY: currentCell.y + COMPASS_CELL_RADIUS,
-    currentCell,
-    surface: "compass",
   });
 }
