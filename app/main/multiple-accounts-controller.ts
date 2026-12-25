@@ -21,6 +21,7 @@ import {
   type ProfileId,
 } from "../shared/multiple-accounts.js";
 import type { ClientRuntime } from "../client/client-runtime.js";
+import { errorCode } from "../shared/errors.js";
 import {
   AccountTemplateSessions,
   loadAccountTemplateLibrary,
@@ -87,6 +88,7 @@ export class MultipleAccountsController {
   private readonly accountsLock = new Mutex();
   private readonly templatesLock = new Mutex();
   private readonly templateSessions = new AccountTemplateSessions<BrowserWindow>();
+  private readonly unreadTemplates = new WeakSet<BrowserWindow>();
   private readonly credentialsStores = new Map<string, CredentialsStore>();
   private readonly steamSessionStores = new Map<string, SteamSessionStore>();
   private readonly profileProtocolSessions = new Set<ProfileId>();
@@ -462,9 +464,21 @@ export class MultipleAccountsController {
       );
       if (storage.templates === null) return null;
       const profile = this.profileFor(context.profileId);
-      const library = await loadAccountTemplateLibrary(storage.templates);
-      if (profile.templates === "shared") this.templateSessions.begin(win, library);
-      else this.templateSessions.forget(win);
+      this.templateSessions.forget(win);
+      this.unreadTemplates.delete(win);
+      let library: AccountTemplateLibrary | null;
+      try {
+        library = await loadAccountTemplateLibrary(storage.templates);
+      } catch (error) {
+        // Not damage, so the file stays as it is. The account starts with the game's own
+        // templates, and this window saves nothing over a library it never received.
+        console.error("Account templates could not be read", errorCode(error));
+        this.unreadTemplates.add(win);
+        return null;
+      }
+      if (profile.templates === "shared") {
+        this.templateSessions.begin(win, library ?? { revision: 0, entries: [] });
+      }
       return library;
     });
   }
@@ -480,10 +494,13 @@ export class MultipleAccountsController {
       );
       if (storage.templates === null) return;
       const profile = this.profileFor(context.profileId);
+      if (this.unreadTemplates.has(win)) {
+        throw new Error("Templates could not be read; reload before saving them");
+      }
       if (profile.templates === "private") {
         const current = await loadAccountTemplateLibrary(storage.templates);
         await saveAccountTemplateLibrary(storage.templates, {
-          revision: current.revision + 1,
+          revision: (current?.revision ?? 0) + 1,
           entries,
         });
         return;

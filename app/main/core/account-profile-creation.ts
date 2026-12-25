@@ -3,6 +3,7 @@
  * The workspace document is the commit record; everything published before it
  * is removed on a confirmed pre-commit failure.
  */
+import { AppError } from "../../shared/errors.js";
 import { lstat, mkdir, readFile, rm } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import type { BuildLibrary } from "../../shared/builds/library.js";
@@ -66,6 +67,12 @@ async function loadBuildImport(path: string): Promise<BuildLibrary | null> {
     throw error;
   }
   return parseBuildLibrary(JSON.parse(bytes) as unknown);
+}
+
+async function loadTemplateImport(path: string) {
+  const library = await loadAccountTemplateLibrary(path);
+  if (library === null) throw new AppError("bad_multi_workspace", "template import is damaged");
+  return library;
 }
 
 interface OwnedPath {
@@ -135,7 +142,7 @@ export async function createAccountProfile(
     ? await loadBuildImport(paths.buildLibrary)
     : null;
   const templates = firstAccount && request.copySingleTemplates
-    ? await loadAccountTemplateLibrary(paths.multiSingleTemplateImport)
+    ? await loadTemplateImport(paths.multiSingleTemplateImport)
     : null;
   const destinations = [
     ...(builds === null ? [] : [buildDestination]),
