@@ -81,8 +81,7 @@
     // Build Library and Trade opened from an open Hub suspend it instead, so ⌘R resumes
     // the page the player left (HUB-036).
     if (
-      command.type === 'accounts.settings.open'
-      || ((command.type === 'tools.toggle' || command.type === 'trade.toggle') && !window.gwHub?.visible)
+      ((command.type === 'tools.toggle' || command.type === 'trade.toggle') && !window.gwHub?.visible)
       || command.type === 'storage.open'
       || command.type === 'diagnostics.toggle'
     ) window.gwSurfaces?.dismissTransient();

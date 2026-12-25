@@ -393,7 +393,6 @@ const INVOCATIONS: Invocation[] = [
     channel: ipc("cartographyEvidenceExport"),
   },
   { path: "app.openExternal", args: ["bugReport"], channel: ipc("appOpenExternal") },
-  { path: "app.reveal", args: ["gameData"], channel: ipc("appRevealPath") },
   { path: "accounts.get", args: [], channel: ipc("hubAccountsGet") },
   { path: "accounts.open", args: [{ id: "e98a37bc-5211-4bc5-8094-0b1286b3c42d", mode: "open" }], channel: ipc("hubAccountOpen") },
   { path: "app.showLauncher", args: [], channel: ipc("appShowLauncher") },
