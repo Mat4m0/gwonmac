@@ -85,6 +85,10 @@ Data lives below the existing Guild Wars application-support profile in
 - `packs/<id>/compiled/1/` is its derived, rebuildable runtime generation; and
 - `staging/` contains only incomplete import work.
 
+A damaged `selection.json` is moved aside and Official textures are used. When
+it, or the selected pack, cannot be read, nothing is written: that run uses
+Official textures and the choice stays.
+
 The installed set comes only from complete pack directories. There is no
 second catalogue of installed packs. An open game window holds a small lease
 on its generation. Removing that pack moves its directory out of the installed
