@@ -19,17 +19,7 @@ function clipProjection(
   projection: InverseMaskProjection,
 ): void {
   context.beginPath();
-  if (projection.clip.kind === "circle") {
-    context.arc(
-      projection.clip.centerX,
-      projection.clip.centerY,
-      projection.clip.radius,
-      0,
-      Math.PI * 2,
-    );
-  } else {
-    context.rect(0, 0, projection.box.width, projection.box.height);
-  }
+  context.rect(0, 0, projection.box.width, projection.box.height);
   context.clip();
 }
 

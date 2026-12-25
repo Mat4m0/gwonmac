@@ -1,5 +1,5 @@
 /**
- * Converts the shared world-space mask into Compass and Mission Map transforms.
+ * Converts the shared world-space mask into Mission Map and World Map transforms.
  * Keeps surface-specific pan, zoom, rotation, and content bounds in one place.
  */
 import type {
@@ -27,55 +27,10 @@ export type MaskTransform = Readonly<{
 export type InverseMaskProjection = Readonly<{
   box: ScreenBox;
   transform: MaskTransform;
-  clip: Readonly<{ kind: "rectangle" }> | Readonly<{
-    kind: "circle";
-    centerX: number;
-    centerY: number;
-    radius: number;
-  }>;
+  clip: Readonly<{ kind: "rectangle" }>;
 }>;
 
 export type MapUnitProjection = InverseMaskProjection;
-
-/** The one absolute world-map-unit projection used by every Compass layer. */
-export function projectMapUnitsToCompass(input: Readonly<{
-  box: ScreenBox;
-  playerMapX: number;
-  playerMapY: number;
-  directionX: number;
-  directionY: number;
-}>): MapUnitProjection | null {
-  const directionLength = Math.hypot(input.directionX, input.directionY);
-  if (
-    !Number.isFinite(directionLength)
-    || directionLength < 0.99
-    || directionLength > 1.01
-    || ![input.playerMapX, input.playerMapY, input.box.width, input.box.height]
-      .every(Number.isFinite)
-    || input.box.width <= 0
-    || input.box.height <= 0
-  ) return null;
-  const centerX = input.box.width / 2;
-  const centerY = input.box.width / 2;
-  const radius = input.box.width * COMPASS_MAP_RADIUS / COMPASS_FRAME_WIDTH;
-  if (radius <= 0 || centerY + radius > input.box.height) return null;
-  const directionX = input.directionX / directionLength;
-  const directionY = input.directionY / directionLength;
-  const scale = GAME_UNITS_PER_MAP_UNIT * radius / COMPASS_WORLD_RADIUS;
-  const a = scale * directionY;
-  const b = -scale * directionX;
-  const c = scale * directionX;
-  const d = scale * directionY;
-  return Object.freeze({
-    box: input.box,
-    transform: Object.freeze({
-      a, b, c, d,
-      e: centerX - a * input.playerMapX - c * input.playerMapY,
-      f: centerY - b * input.playerMapX - d * input.playerMapY,
-    }),
-    clip: Object.freeze({ kind: "circle", centerX, centerY, radius }),
-  });
-}
 
 /** Derive the native drawable rectangle from its certified size and frame. */
 export function projectMissionMapContentBox(
@@ -106,25 +61,6 @@ export function projectMissionMapContentBox(
     top: outerBox.top + (verticalInset - bottomInset) * scaleY,
     width,
     height,
-  });
-}
-
-/** Current-map projection anchored to the live player, avoiding DAT map bounds. */
-export function projectGamePointToMissionMap(
-  frame: MissionMapFrameSnapshot,
-  contentBox: ScreenBox,
-  playerX: number,
-  playerY: number,
-  worldX: number,
-  worldY: number,
-): Readonly<{ x: number; y: number }> {
-  const mapX = frame.playerMapX + (worldX - playerX) / GAME_UNITS_PER_MAP_UNIT;
-  const mapY = frame.playerMapY - (worldY - playerY) / GAME_UNITS_PER_MAP_UNIT;
-  return Object.freeze({
-    x: contentBox.width / 2
-      + (mapX - frame.panX) * frame.zoom * contentBox.width / frame.drawableWidth,
-    y: contentBox.height / 2
-      + (mapY - frame.panY) * frame.zoom * contentBox.height / frame.drawableHeight,
   });
 }
 
@@ -197,7 +133,8 @@ export function projectMapUnitsToWorldMap(
   });
 }
 
-function projectTerrain(
+/** Place a terrain raster in the screen space of a map-unit projection. */
+export function projectTerrain(
   projection: MapUnitProjection,
   terrain: WalkableTerrainSurface,
 ): InverseMaskProjection {
@@ -215,13 +152,4 @@ function projectTerrain(
     }),
     clip: projection.clip,
   });
-}
-
-export function projectTerrainToMissionMap(input: Readonly<{
-  frame: MissionMapFrameSnapshot;
-  box: ScreenBox;
-  terrain: WalkableTerrainSurface;
-}>): InverseMaskProjection | null {
-  const projection = projectMapUnitsToMissionMap(input.frame, input.box);
-  return projection === null ? null : projectTerrain(projection, input.terrain);
 }

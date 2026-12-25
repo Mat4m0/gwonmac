@@ -405,11 +405,10 @@ out of an open Hub.
 A Feature's data stays apart from its window view. The Build Library's saved
 library goes through one data part
 ([`library-file.ts`](../app/features/build-library/renderer/library-file.ts))
-over its main part's channels; main keeps the file's format and place. Its link
-offers `load`, `save` and `list` through that part while its window may open,
-without loading the view, and its view gets the same part in its mount options
-(`LibraryWindow`). Another Feature or the Hub that needs saved builds names the
-link; none reads the file or the channels itself.
+over its main part's channels; main keeps the file's format and place. Its view
+gets that part in its mount options (`LibraryWindow`). Its link offers only
+`toggle`; a Feature or the Hub that needs saved builds adds the method to the
+link instead of reading the file or the channels itself.
 
 Tests stay in `tests/`, and the Tools UI's tests in `app/ui/tools/src`.
 When shared code uses part of a feature, it calls the feature's typed link

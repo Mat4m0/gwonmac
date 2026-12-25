@@ -16,9 +16,9 @@ import { DEFAULT_SETTINGS } from "../../../shared/settings/index";
 import type { StandaloneAppearanceFixture } from "./gw-native";
 import { mountWhispers } from "./whispers-mount";
 import { createWhisperSession } from "../../../shared/whisper-session";
-import { createDemoHost } from "./host";
+import { createDemoHost } from "./demo-host";
 import { mountToolsApp } from "./mount";
-import { createDemoTradeHost } from "./trade-host";
+import { createDemoTradeHost } from "./demo-trade-host";
 import { mountTradeChat } from "./trade-mount";
 
 const target = document.getElementById("app");

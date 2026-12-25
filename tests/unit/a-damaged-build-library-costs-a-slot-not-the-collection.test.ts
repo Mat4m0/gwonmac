@@ -27,7 +27,6 @@ import { join } from "node:path";
 import test from "node:test";
 import {
   loadBuildLibrary,
-  referencedBuildIds,
   saveBuildLibrary,
 } from "../../app/main/core/build-library.ts";
 import {
@@ -36,7 +35,6 @@ import {
 } from "../../app/shared/builds/parse-library.ts";
 import {
   LIBRARY_VERSION,
-  buildId,
   type BuildLibrary,
 } from "../../app/shared/builds/library.ts";
 import { AppError } from "../../app/shared/errors.ts";
@@ -112,7 +110,6 @@ test("a slot pointing at a build that exists is left alone", () => {
     stored([storedBuild("b1")], [storedTeam("t1", "b1")]),
   );
   assert.equal(library.teams[0]?.slots[0]?.build, "b1");
-  assert.deepEqual([...referencedBuildIds(library)], [buildId("b1")]);
 });
 
 test("two builds sharing an id refuse the file rather than lose one quietly", () => {

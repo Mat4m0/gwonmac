@@ -1,5 +1,5 @@
 /**
- * The game window's app channels: external links and Finder, the launcher and
+ * The game window's app channels: external links, the launcher and
  * its Settings, quit and reload, the relog intent, and the Hub's account list.
  */
 import { shell } from "electron";
@@ -8,7 +8,6 @@ import {
   GAME_RELOAD_CAUSES,
   type ExternalLinkKind,
   type GameReloadCause,
-  type RevealKind,
 } from "../../shared/contracts.js";
 import { ValidationError } from "../../shared/errors.js";
 import { parseSettingsTarget, type SettingsTarget } from "../../shared/settings-catalogue.js";
@@ -27,13 +26,6 @@ const asGameReloadCause = one((value: unknown): GameReloadCause => {
   return value as GameReloadCause;
 });
 
-const asRevealKind = one((value: unknown): RevealKind => {
-  if (value !== "gameData") {
-    throw new ValidationError("invalid reveal kind");
-  }
-  return value;
-});
-
 const asExternalLinkKind = one((value: unknown): ExternalLinkKind => {
   if (typeof value !== "string" || !Object.hasOwn(EXTERNAL_URLS, value)) {
     throw new ValidationError("invalid external link kind");
@@ -45,15 +37,10 @@ const asExternalLinkKind = one((value: unknown): ExternalLinkKind => {
 const asOptionalSettingsTarget: Parser<[target?: SettingsTarget]> = (values) =>
   values.length === 0 ? [] : one(parseSettingsTarget)(values);
 
-export default ({ paths, windows, host }: GameIpcInput) => ({
+export default ({ windows, host }: GameIpcInput) => ({
   channels: {
     appOpenExternal: channel(asExternalLinkKind, async (_win, kind) => {
       await shell.openExternal(EXTERNAL_URLS[kind]);
-    }),
-    // The renderer names an intent; only main knows the path, and no path is
-    // answered back.
-    appRevealPath: channel(asRevealKind, (_win, kind) => {
-      if (kind === "gameData") shell.showItemInFolder(paths.game);
     }),
     appShowLauncher: channel(nothing, () => {
       host.revealLauncher();

@@ -42,11 +42,9 @@ import {
   buildId,
   forkParentOf,
   heroId,
-  parentOf,
   skillId,
   teamId,
   usedBy,
-  variantsOf,
 } from "../../app/shared/builds/library.ts";
 
 /** Written out rather than mapped so the fixture helpers need no casts. */
@@ -115,9 +113,7 @@ const team = (id: string, name: string, slots: TeamSlots): Team => ({
 
 const DISCORD = buildId("b_discord");
 const DISCORD_ROT = buildId("b_discord2");
-const DISCORD_HM = buildId("b_discord3");
 const WOH = buildId("b_woh");
-const ORPHAN = buildId("b_orphan");
 const SHELVED = buildId("b_shelved");
 
 const library: BuildLibrary = {
@@ -166,8 +162,6 @@ const library: BuildLibrary = {
   ],
   tags: ["vanquish", "HM", "hero", "discord"],
 };
-
-const namesOf = (builds: readonly Build[]) => builds.map((b) => b.id).sort();
 
 test("a bar is eight slots, and a ninth cannot be written", () => {
   const takeBar = (value: SkillBar): SkillBar => value;
@@ -243,39 +237,6 @@ test("an attribute rank outside what a character can invest is unspellable", () 
   takeBuild({ ...base, attributes: { None: 0 } });
 });
 
-test("variantsOf returns direct children, and nothing else", () => {
-  assert.deepEqual(namesOf(variantsOf(library, DISCORD)), [DISCORD_ROT, DISCORD_HM].sort());
-
-  // A root with no variants, and a variant that is nobody's parent, both answer
-  // with an empty list rather than with their siblings.
-  assert.deepEqual(variantsOf(library, WOH), []);
-  assert.deepEqual(variantsOf(library, DISCORD_ROT), []);
-
-  // The orphan's parent id names a build that is gone; asking about that id
-  // must not sweep up every build whose parent is missing.
-  assert.deepEqual(namesOf(variantsOf(library, buildId("b_deleted"))), [ORPHAN]);
-  assert.deepEqual(variantsOf(library, buildId("b_never_existed")), []);
-});
-
-test("parentOf resolves a link, and answers null when there is nothing to resolve", () => {
-  const rot = buildById(library, DISCORD_ROT);
-  const root = buildById(library, DISCORD);
-  const orphan = buildById(library, ORPHAN);
-  assert.ok(rot && root && orphan);
-
-  assert.equal(parentOf(library, rot), root);
-
-  // A root has no parent.
-  assert.equal(parentOf(library, root), null);
-
-  // The failure path that actually happens: deleting a parent promotes its
-  // variants, so a stored `parent` can name a build the library no longer
-  // holds. That is an ordinary state, and the answer is null — not a throw,
-  // and emphatically not the build itself.
-  assert.equal(orphan.parent, buildId("b_deleted"));
-  assert.equal(parentOf(library, orphan), null);
-});
-
 test("usedBy names teams once each, and says nothing about builds nobody uses", () => {
   // Discordway points at `b_discord` from two slots and must appear once.
   assert.deepEqual(
@@ -311,20 +272,6 @@ test("forking a variant keeps the root, so lineage never grows a second level", 
     name: "Discord Necro (rot, HM)",
     parent: forkParentOf(rot),
   };
-  const forkedLibrary: BuildLibrary = {
-    ...library,
-    builds: [...library.builds, forked],
-  };
-
-  // The family stays one level: three variants under the root, and the variant
-  // that was forked has still no children of its own.
-  assert.deepEqual(namesOf(variantsOf(forkedLibrary, DISCORD)), [
-    DISCORD_ROT,
-    DISCORD_HM,
-    buildId("b_discord4"),
-  ].sort());
-  assert.deepEqual(variantsOf(forkedLibrary, DISCORD_ROT), []);
-  assert.equal(parentOf(forkedLibrary, forked), root);
 
   // And the rule is idempotent: forking the fork still lands on the root.
   assert.equal(forkParentOf(forked), DISCORD);

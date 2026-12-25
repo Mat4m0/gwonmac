@@ -352,7 +352,7 @@ test("a tool that opens through its Feature's link is toggled through it, and is
 // Each Feature that offers `toggle`, providing a link that answers only `toggle`. The type
 // makes a new toggle Feature extend this table, so the test below covers it.
 const TOGGLE_ONLY: { [Target in ToolLinkTarget]: (toggle: ToolLink["toggle"]) => FeatureLinkApis[Target] } = {
-  buildLibrary: (toggle) => ({ toggle, load: () => "unavailable", save: () => "unavailable", list: () => "unavailable" }),
+  buildLibrary: (toggle) => ({ toggle }),
   characterSwitch: (toggle) => ({ toggle }),
   resign: (toggle) => ({ toggle }),
   tradeChat: (toggle) => ({ toggle, search: () => "unavailable", marketRates: () => "unavailable", traderQuotes: () => "unavailable" }),

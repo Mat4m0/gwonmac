@@ -10,7 +10,7 @@
  * boundary where a path stops being trusted.
  *
  * Refuses to parse, to know the game's filesystem, and to answer a path back to
- * the renderer: like `appRevealPath`, only main knows where the player pointed.
+ * the renderer: only main knows where the player pointed.
  */
 
 import { dialog, type BrowserWindow } from "electron";

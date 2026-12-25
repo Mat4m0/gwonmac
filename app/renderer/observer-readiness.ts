@@ -1,5 +1,5 @@
 /**
- * The minimal renderer-local projection used by Settings.
+ * Remembers what each observer last reported, so a caller records only changes.
  *
  * Certification says a producer may run. Readiness says whether that producer
  * has supplied usable data during this renderer session. It is rebuilt on
@@ -15,7 +15,6 @@ export type ObserverReadiness = Readonly<{
   skillCooldowns: "waiting" | "ready";
 }>;
 
-const listeners = new Set<(state: ObserverReadiness) => void>();
 let geometryReported = false;
 let state: ObserverReadiness = Object.freeze({
   skillGeometry: Object.freeze({ status: "waiting", reason: "inactive" }),
@@ -24,7 +23,6 @@ let state: ObserverReadiness = Object.freeze({
 
 function publish(next: ObserverReadiness): void {
   state = Object.freeze(next);
-  for (const listener of listeners) listener(state);
 }
 
 export function setSkillGeometryReadiness(
@@ -47,15 +45,4 @@ export function setSkillCooldownReadiness(next: "waiting" | "ready"): boolean {
   if (state.skillCooldowns === next) return false;
   publish({ ...state, skillCooldowns: next });
   return true;
-}
-
-export function observerReadiness(): ObserverReadiness {
-  return state;
-}
-
-export function subscribeObserverReadiness(
-  listener: (state: ObserverReadiness) => void,
-): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
 }

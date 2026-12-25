@@ -74,7 +74,6 @@ export type SettingSpec<T> = SettingOptions & Readonly<{
   values?: readonly (string | number)[];
 }>;
 
-export type SettingSpecs = Readonly<Record<string, SettingSpec<unknown>>>;
 export type SettingValue<Spec> = Spec extends SettingSpec<infer T> ? T : never;
 
 /** A setting declared without options: no flags in its returned type. */

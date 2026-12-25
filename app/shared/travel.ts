@@ -265,7 +265,3 @@ export function replaceTravelShortcut(
   next[slot] = replacement;
   return next;
 }
-
-export function travelDistrict(id: TravelDistrictId): TravelDistrict {
-  return TRAVEL_DISTRICTS.find((district) => district.id === id)!;
-}

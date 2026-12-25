@@ -1,7 +1,8 @@
 /** Synthetic game command boundary for Hub. Runs the production apply runners offline. */
 import { parseBuildLibrary } from '../../../shared/builds/parse-library';
 import { ref } from 'vue';
-import { createDemoHost, type ToolsHost } from './host';
+import { createDemoHost } from './demo-host';
+import { type ToolsHost } from './host';
 import { demoLibrary } from './fixtures';
 import { liveParty, type LiveParty } from '../../../shared/builds/live-party';
 import { buildId, teamId, mapTeamSlots, type BuildLibrary, skillBarOf, skillId, type Build, type HeroId, type ProfessionPair } from '../../../shared/builds/library';

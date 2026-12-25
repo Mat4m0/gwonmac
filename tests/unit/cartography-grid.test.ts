@@ -1,16 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type {
-  CompassFrameSnapshot,
   MissionMapFrameSnapshot,
   WorldMapFrameSnapshot,
 } from "../../app/shared/cartography-spike.js";
 import {
-  cartographyCellPixelSize,
   CARTOGRAPHY_CELL_MAP_UNITS,
   cartographyCellAt,
   cartographyCellAtScreenPoint,
-  projectCartographyGridToCompass,
   projectCartographyGridToMissionMap,
   projectCartographyGridToWorldMap,
 } from "../../app/features/cartography/renderer/cartography-grid-projection.js";
@@ -82,22 +79,6 @@ const missionFrame: MissionMapFrameSnapshot = Object.freeze({
   playerMapY: 4_317,
   nativeMapWidth: 640,
   nativeMapHeight: 320,
-});
-
-const compassFrame: CompassFrameSnapshot = Object.freeze({
-  status: 1,
-  generation: 7,
-  frameId: 24,
-  visible: true,
-  cameraSequence: 9,
-  viewportWidth: 1_200,
-  viewportHeight: 800,
-  left: 900,
-  bottom: 500,
-  right: 1_145,
-  top: 760,
-  compassDirectionX: 0,
-  compassDirectionY: 1,
 });
 
 const worldFrame: WorldMapFrameSnapshot = Object.freeze({
@@ -172,8 +153,6 @@ test("projects a fixed Mission Map grid through pan and zoom", () => {
       * CARTOGRAPHY_CELL_MAP_UNITS,
     64,
   );
-  assert.equal(cartographyCellPixelSize(zoomed), 64);
-
 });
 
 test("projects the dedicated World Map context across the full continent", () => {
@@ -223,78 +202,10 @@ test("resolves passive Mission Map hovers through pan and zoom", () => {
   );
   assert.equal(cartographyCellAtScreenPoint(projection, box.left - 1, box.top + 160), null);
   assert.equal(cartographyCellAtScreenPoint(projection, box.left + 640, box.top + 160), null);
-
-  const compass = projectCartographyGridToCompass({
-    frame: missionFrame,
-    compass: compassFrame,
-    box: { left: 0, top: 0, width: 245, height: 260 },
-  });
-  assert.ok(compass);
-  assert.equal(cartographyCellAtScreenPoint(compass, 100, 100), null);
-});
-
-test("keeps the absolute cell phase while the Compass rotates", () => {
-  const box = Object.freeze({ left: 900, top: 20, width: 245, height: 260 });
-  const northUp = projectCartographyGridToCompass({
-    frame: missionFrame,
-    compass: compassFrame,
-    box,
-  });
-  assert.ok(northUp);
-  assert.equal(northUp.surface, "compass");
-  assert.equal(northUp.clip.kind, "circle");
-  assert.ok(Math.abs(northUp.transform.a - 1.8432) < 0.0001);
-  assert.equal(Math.abs(northUp.transform.b), 0);
-  assert.equal(northUp.transform.c, 0);
-  assert.ok(Math.abs(northUp.transform.d - 1.8432) < 0.0001);
-
-  const rotated = projectCartographyGridToCompass({
-    frame: missionFrame,
-    compass: { ...compassFrame, compassDirectionX: 1, compassDirectionY: 0 },
-    box,
-  });
-  assert.ok(rotated);
-  assert.equal(Math.abs(rotated.transform.a), 0);
-  assert.ok(rotated.transform.b < 0);
-  assert.ok(rotated.transform.c > 0);
-  assert.equal(Math.abs(rotated.transform.d), 0);
-
-  const mapX = missionFrame.playerMapX;
-  const mapY = missionFrame.playerMapY;
-  const northPlayerX = northUp.transform.a * mapX
-    + northUp.transform.c * mapY + northUp.transform.e;
-  const northPlayerY = northUp.transform.b * mapX
-    + northUp.transform.d * mapY + northUp.transform.f;
-  const rotatedPlayerX = rotated.transform.a * mapX
-    + rotated.transform.c * mapY + rotated.transform.e;
-  const rotatedPlayerY = rotated.transform.b * mapX
-    + rotated.transform.d * mapY + rotated.transform.f;
-  assert.ok(Math.abs(northPlayerX - 122.5) < 0.0001);
-  assert.ok(Math.abs(northPlayerY - 122.5) < 0.0001);
-  assert.ok(Math.abs(rotatedPlayerX - 122.5) < 0.0001);
-  assert.ok(Math.abs(rotatedPlayerY - 122.5) < 0.0001);
-});
-
-test("updates the highlighted cell only after crossing a certified edge", () => {
-  const before = projectCartographyGridToCompass({
-    frame: { ...missionFrame, playerMapX: 31.98, playerMapY: 0 },
-    compass: compassFrame,
-    box: { left: 0, top: 0, width: 245, height: 260 },
-  });
-  const after = projectCartographyGridToCompass({
-    frame: { ...missionFrame, playerMapX: 32, playerMapY: 0 },
-    compass: compassFrame,
-    box: { left: 0, top: 0, width: 245, height: 260 },
-  });
-  assert.ok(before);
-  assert.ok(after);
-  assert.equal(before.currentCell.x, 0);
-  assert.equal(after.currentCell.x, 1);
 });
 
 test("refuses stale, hidden, malformed, and excessive projections", () => {
   const missionBox = { left: 0, top: 0, width: 640, height: 320 };
-  const compassBox = { left: 0, top: 0, width: 245, height: 260 };
   assert.equal(projectCartographyGridToMissionMap({
     frame: { ...missionFrame, projectionGeneration: 6 },
     box: missionBox,
@@ -311,26 +222,6 @@ test("refuses stale, hidden, malformed, and excessive projections", () => {
     frame: { ...missionFrame, zoom: 0.01 },
     box: missionBox,
   }), null, "more than 128 visible cells per axis must fail closed");
-  assert.equal(projectCartographyGridToCompass({
-    frame: missionFrame,
-    compass: { ...compassFrame, generation: 8 },
-    box: compassBox,
-  }), null);
-  assert.equal(projectCartographyGridToCompass({
-    frame: missionFrame,
-    compass: { ...compassFrame, compassDirectionX: 0, compassDirectionY: 0 },
-    box: compassBox,
-  }), null);
-  assert.equal(projectCartographyGridToCompass({
-    frame: missionFrame,
-    compass: { ...compassFrame, visible: false },
-    box: compassBox,
-  }), null);
-  assert.equal(projectCartographyGridToCompass({
-    frame: missionFrame,
-    compass: { ...compassFrame, status: 0 },
-    box: compassBox,
-  }), null);
 });
 
 test("reveal counts match every remaining cell inside the reveal square", () => {

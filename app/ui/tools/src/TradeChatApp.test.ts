@@ -2,7 +2,8 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import TradeChatApp from "./TradeChatApp.vue";
-import { createDemoTradeHost, type TradeHost } from "./trade-host";
+import { createDemoTradeHost } from "./demo-trade-host";
+import { type TradeHost } from "./trade-host";
 import type {
   TradeEvent,
   TradeMessage,

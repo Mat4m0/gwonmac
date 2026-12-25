@@ -42,9 +42,7 @@
   --scrollbar: var(--ui-scroll-thumb-color);
   /* Status. */
   --success: var(--ui-success);
-  --success-tint: var(--ui-success-raised-fill);
   --warning: var(--ui-warning);
-  --warning-tint: var(--ui-warning-panel-fill);
   --danger-text: var(--ui-danger);
   --danger-tint: var(--ui-danger-soft-fill);
   /* Depth. */

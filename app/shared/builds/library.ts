@@ -22,8 +22,8 @@
  * delete, while two levels already answer both questions anyone asks:
  * "what is this based on?" and "what did I change?". Deleting a parent
  * promotes its variants to roots, so a dangling `parent` is a state the
- * library genuinely reaches — `parentOf` answers `null` for it instead of
- * assuming the link resolves.
+ * library genuinely reaches — a reader must not
+ * assume the link resolves.
  *
  * No I/O, no Electron, no filesystem, no IPC: main and the renderer both
  * import this file, and it must stay importable by both.
@@ -229,7 +229,7 @@ export interface Build {
   /**
    * The build this one was forked from, or `null` for a root. One level only:
    * see `forkParentOf`. A parent that no longer exists is not an error — the
-   * variant is simply a root again, and `parentOf` says so.
+   * variant is simply a root again.
    */
   readonly parent: BuildId | null;
   /**
@@ -415,24 +415,6 @@ export function buildById(
 
 export function teamById(library: BuildLibrary, id: TeamId): Team | null {
   return library.teams.find((candidate) => candidate.id === id) ?? null;
-}
-
-/** Direct children of `id`. One level deep, so these never have children of their own. */
-export function variantsOf(
-  library: BuildLibrary,
-  id: BuildId,
-): readonly Build[] {
-  return library.builds.filter((candidate) => candidate.parent === id);
-}
-
-/**
- * The build `build` was forked from, or `null` — both for a root and for a
- * variant whose parent has been deleted. Deleting a parent promotes its
- * variants rather than cascading, so an unresolvable link is an ordinary state
- * and not something to throw over.
- */
-export function parentOf(library: BuildLibrary, build: Build): Build | null {
-  return build.parent === null ? null : buildById(library, build.parent);
 }
 
 /** Every team with at least one slot pointing at `id`, each listed once. */

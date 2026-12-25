@@ -31,12 +31,8 @@ const ABSOLUTE_PATH =
   /(?<![^\s"'(=:])\/(?!\/)[^/\s"',;)}\]]+(?: +(?=[^\s"',;)}\]]*\/)[^/\s"',;)}\]]+)*(?:\/[^/\s"',;)}\]]+(?: +(?=[^\s"',;)}\]]*\/)[^/\s"',;)}\]]+)*)*/g;
 
 /**
- * The one sensitive-key vocabulary, and the only one. `redactFields` in
- * `./flight-recorder.ts` drops a field whose *name* contains one of these
- * words; the patterns below scan text for the same words. It used to be
- * spelled out twice, and the two spellings had drifted: `login` was in the
- * scanner and missing from the recorder, so a field named `login` reached
- * `events.jsonl` verbatim while `account` beside it was dropped.
+ * The one sensitive-key vocabulary, and the only one. The patterns below scan
+ * text for a key that contains one of these words.
  *
  * The stems are deliberately short. A substring match covers `accountName`,
  * `authToken` and `passphrase`, and over-redacting a benign `author` is the
@@ -47,13 +43,6 @@ const SENSITIVE_WORDS =
 
 const PLAIN_SENSITIVE_KEY =
   String.raw`[\w./-]*(?:${SENSITIVE_WORDS})[\w./-]*`;
-
-const SENSITIVE_KEY_TEST = new RegExp(SENSITIVE_WORDS, "i");
-
-/** Whether a field name is one the recorder drops rather than redacts. */
-export function isSensitiveKey(key: string): boolean {
-  return SENSITIVE_KEY_TEST.test(key);
-}
 
 /**
  * `"key": "value"`, the spelling a Chromium trace actually uses. The old rule

@@ -115,10 +115,6 @@ export function parseConversion(query:string): Conversion|null {
  const first=terms[0]; if(!first) return null;
  return {amount:first.amount,from:first.unit,to,terms,divisor,input:parts[0]!.replace(/(\d)(?=[a-z])/gu,'$1 ')+(each?' each':''),perItem:each};
 }
-export function convertCurrency(amount:Fraction,from:Currency,to:Currency,ectoGold?:number):Fraction {
- const rate=(unit:Currency):Fraction=>unit==='gold'?fraction(1n):unit==='platinum'?fraction(1000n):unit==='ecto'&&Number.isSafeInteger(ectoGold)&&ectoGold!>0?fraction(BigInt(ectoGold!)):(()=>{throw new Error('Rate unavailable');})();
- return from===to?amount:multiply(amount,divide(rate(from),rate(to)));
-}
 export function evaluateConversion(conversion:Conversion,rate:(unit:Currency)=>Fraction):Fraction {
  const value=conversion.terms.map(term=>term.unit===conversion.to?term.amount:multiply(term.amount,divide(rate(term.unit),rate(conversion.to)))).reduce(add);
  return divide(value,fraction(BigInt(conversion.divisor)));

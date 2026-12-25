@@ -6,7 +6,6 @@
  * file publisher.
  */
 import { randomUUID } from "node:crypto";
-import { rename } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import {
   LEGACY_PRIMARY_PROFILE_ID,
@@ -151,20 +150,6 @@ export async function bootstrapAccountWorkspace(
   }
 }
 
-/** Preserve an unreadable account document before a player-approved recovery. */
-export async function quarantineAccountDocument(
-  filePath: string,
-): Promise<string | null> {
-  const backupPath = `${filePath}.corrupt-${Date.now()}`;
-  try {
-    await rename(filePath, backupPath);
-    return backupPath;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw error;
-  }
-}
-
 export function createMultiWorkspace(): MultiWorkspace {
   return parseMultiWorkspace({
     formatVersion: 1,
@@ -192,22 +177,6 @@ export function addMultiProfile(
   return parseMultiWorkspace({
     ...workspace,
     profiles: [...workspace.profiles, profile],
-  });
-}
-
-export function updateMultiProfile(
-  workspace: MultiWorkspace,
-  profileId: ProfileId,
-  changes: Pick<MultiProfile, "name" | "templates" | "builds">,
-): MultiWorkspace {
-  if (!workspace.profiles.some((profile) => profile.id === profileId)) {
-    throw new AppError("bad_multi_workspace", "profile does not exist");
-  }
-  return parseMultiWorkspace({
-    ...workspace,
-    profiles: workspace.profiles.map((profile) =>
-      profile.id === profileId ? { ...profile, ...changes } : profile,
-    ),
   });
 }
 

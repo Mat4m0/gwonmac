@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  projectGamePointToMissionMap,
+  projectMapUnitsToMissionMap,
   projectMissionMapContentBox,
-  projectTerrainToMissionMap,
+  projectTerrain,
 } from "../../app/features/cartography/renderer/map-projections.js";
 
-test("projects the certified Mission Map drawable area and player anchor", () => {
+test("projects the certified Mission Map drawable area", () => {
   const frame = Object.freeze({
     status: 1, generation: 1, frameId: 162, visible: true,
     viewportWidth: 846, viewportHeight: 596,
@@ -22,14 +22,6 @@ test("projects the certified Mission Map drawable area and player anchor", () =>
     Object.freeze({ left: 100, top: 200, width: 668, height: 368 }),
   );
   assert.deepEqual(content, { left: 114, top: 230, width: 640, height: 322 });
-  assert.deepEqual(
-    projectGamePointToMissionMap(frame, content, 1_000, 2_000, 1_000, 2_000),
-    { x: 320, y: 161 },
-  );
-  assert.deepEqual(
-    projectGamePointToMissionMap(frame, content, 1_000, 2_000, 10_600, 11_600),
-    { x: 420, y: 61 },
-  );
 });
 
 const projectionTerrain = {
@@ -50,12 +42,12 @@ test("projects the same cached terrain raster through Mission Map pan and zoom",
     playerMapX: 4_666, playerMapY: 4_317,
     nativeMapWidth: 640, nativeMapHeight: 320,
   };
-  const projection = projectTerrainToMissionMap({
+  const mapProjection = projectMapUnitsToMissionMap(
     frame,
-    box: { left: 50, top: 60, width: 640, height: 320 },
-    terrain: projectionTerrain,
-  });
-  assert.ok(projection);
+    { left: 50, top: 60, width: 640, height: 320 },
+  );
+  assert.ok(mapProjection);
+  const projection = projectTerrain(mapProjection, projectionTerrain);
   assert.deepEqual(projection.transform, {
     a: 1,
     b: 0,

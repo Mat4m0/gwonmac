@@ -38,7 +38,7 @@
 
 /* One checkbox for a row and for the account picker: a native box, or a span in a button with
    role=checkbox. Gold with a dark tick when it is on. */
-.checkbox { appearance: none; position: relative; flex: none; width: 18px; height: 18px; margin: 0; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--control); cursor: pointer; }
+.checkbox { appearance: none; position: relative; flex: none; width: 18px; height: 18px; margin: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--control); cursor: pointer; }
 .checkbox:is(:checked, .checked) { border-color: var(--gold); background: var(--gold); }
 .checkbox:is(:checked, .checked)::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--on-gold); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .checkbox:disabled, :disabled > .checkbox { cursor: default; }

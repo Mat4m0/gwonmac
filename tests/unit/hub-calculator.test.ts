@@ -1,7 +1,7 @@
 /** Arithmetic, currency direction and refusal tests for the offline calculator. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, decimal, convertCurrency, formatFraction, parseConversion } from '../../app/shared/hub-calculator.ts';
+import { calculate, decimal, formatFraction, parseConversion } from '../../app/shared/hub-calculator.ts';
 import type { HubTask } from '../../app/shared/hub.ts';
 
 const task: HubTask = { live: () => true, progress() {}, done() {} };
@@ -23,13 +23,8 @@ test('decimal arithmetic is exact, bounded, and honours precedence', async () =>
   }
 
 });
-test('fixed and observed rates retain direction and units', () => {
-  const conversion = parseConversion('10 ecto in p')!;
-  assert.equal(conversion.from, 'ecto');
-  assert.equal(formatFraction(convertCurrency(conversion.amount, conversion.from, conversion.to, 5000)), '50');
-  assert.equal(formatFraction(convertCurrency(decimal('50'), 'platinum', 'ecto', 5000)), '10');
-  assert.equal(formatFraction(convertCurrency(decimal('1250'), 'gold', 'platinum')), '1.25');
-  assert.throws(() => convertCurrency(decimal('10'), 'ecto', 'platinum'), /unavailable/);
+test('conversions read their units, and unknown units are refused', () => {
+  assert.equal(parseConversion('10 ecto in p')!.from, 'ecto');
   assert.equal(parseConversion('10 unknown in p'), null);
 });
 

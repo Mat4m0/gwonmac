@@ -22,7 +22,6 @@ const CASES = {
     "gw:app:openSettings",
     "gw:app:reloadGame",
     "gw:app:requestQuit",
-    "gw:app:revealPath",
     "gw:app:showLauncher",
     "gw:app:showQuitOrReload",
     "gw:client:featureFailure",

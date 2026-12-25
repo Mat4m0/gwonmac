@@ -2,12 +2,9 @@
  * What changed between two builds, said precisely enough to show a player.
  *
  * The parent link stored in `library.ts` is decoration until something can
- * answer "what did I actually change?", and the capture flow cannot offer "this
- * is a variant of Discord Necro" until something can answer "what is this bar
- * closest to?". Both questions are one comparison, so they live in one file.
+ * answer "what did I actually change?".
  *
- * Three decisions make the comparison useful to the real variant and capture
- * flows:
+ * Two decisions make the comparison useful:
  *
  * 1. A changed slot carries *both* skills, not the slot number. "Slot 3
  * changed" is a diff a machine is satisfied by; "Aegis → Protective Spirit"
@@ -16,26 +13,15 @@
  * filled in, because an empty slot is a real value: `null → Aegis` and
  * `Aegis → null` are both named swaps.
  * 2. Distance is a single integer — one per changed slot, one per changed
- * attribute, one for a changed profession pair — because everything that
- * consumes a diff is really asking "how far apart are these?": the fork
- * prompt, the merge-back offer, and the near-duplicate ceiling below.
- * Weighting an elite swap above a rank change would be a better model of
- * the *game* and a worse model of the question.
- * 3. A candidate with a different primary profession is not near anything.
- * Two bars can be one skill apart and still be a Monk build and a Ritualist
- * build, and offering the second as a variant of the first would be
- * confidently wrong. Secondary professions are compared as a difference,
- * not as a disqualifier — re-secondarying a bar is an ordinary variant.
+ * attribute, one for a changed profession pair — because a consumer of a
+ * diff is really asking "how far apart are these?". Weighting an elite swap
+ * above a rank change would be a better model of the *game* and a worse
+ * model of the question.
  *
  * Where this departs from the prototype, and why:
  * - The empty summary is `"identical"`, not the prototype's "identical to its
- * parent". The same string is shown beside a variant *and* in the capture
- * flow, where there is no parent and the caller supplies the context
- * ("… from Discord Necro"). A function that names a relationship it was not
- * told about is one the second caller has to work around.
- * - `droppedByTeam` answers in heroes rather than in live party slots. The
- * prototype computes the slot index and every caller then ignores it, so
- * the index is not part of the answer.
+ * parent". A function that names a relationship it was not told about is one
+ * the next caller has to work around.
  *
  * Pure and total: no I/O, no throwing, no Electron. Main and the renderer both
  * import this, and a diff runs while the player types.
@@ -44,15 +30,11 @@ import type {
   Attribute,
   AttributeRank,
   Build,
-  BuildId,
-  BuildLibrary,
-  HeroId,
   ProfessionPair,
   SkillSlot,
   SkillSlotIndex,
-  Team,
 } from "./library.js";
-import { SKILL_SLOTS, buildById } from "./library.js";
+import { SKILL_SLOTS } from "./library.js";
 
 /** One changed position, with the skill that left and the skill that arrived. */
 export interface SkillChange {
@@ -169,85 +151,4 @@ export function diffSummary(diff: BuildDiff): string {
 
   if (parts.length === 0) return "identical";
   return `${parts.join(", ")} ${parts.length === 1 && !plural ? "differs" : "differ"}`;
-}
-
-/** A library build near the one asked about, and how near. */
-export interface NearestBuild {
-  readonly build: Build;
-  readonly diff: BuildDiff;
-  /** Nothing differs at all: reuse this build instead of storing another. */
-  readonly exact: boolean;
-}
-
-/**
- * The library build closest to `build`, or `null` if nothing is close enough.
- * This is what stops capture and import filling the library with
- * near-duplicates: an exact match is a build the player already has, and a near
- * match is the "a variant of X" offer.
- *
- * `maxDistance` defaults to 3, the prototype's ceiling — beyond about three
- * changes the offer stops being helpful and starts being a wrong guess the
- * player has to decline. An exact match is returned regardless of the ceiling
- * and immediately, because there is nothing closer to keep looking for. Ties go
- * to the first candidate in library order; the caller can always choose
- * differently, and a stable answer is worth more than an arbitrary later one.
- */
-export function nearestBuild(
-  library: BuildLibrary,
-  build: Build,
-  maxDistance = 3,
-): NearestBuild | null {
-  let best: NearestBuild | null = null;
-  for (const candidate of library.builds) {
-    // A build is not a near-duplicate of itself; without this, re-examining a
-    // stored build would always report an exact match with itself.
-    if (candidate.id === build.id) continue;
-    if (candidate.professions[0] !== build.professions[0]) continue;
-
-    // Candidate first: the summary reads "1 skill differs" *from* the build
-    // whose name the caller is about to print.
-    const diff = diffBuilds(candidate, build);
-    if (diff.total === 0) return { build: candidate, diff, exact: true };
-    if (diff.total <= maxDistance && (best === null || diff.total < best.diff.total)) {
-      best = { build: candidate, diff, exact: false };
-    }
-  }
-  return best;
-}
-
-/** A build that exists and has at least one skill on it. */
-const isFilled = (library: BuildLibrary, id: BuildId | null): boolean => {
-  if (id === null) return false;
-  const build = buildById(library, id);
-  return build !== null && build.skills.some((slot) => slot !== null);
-};
-
-/**
- * The heroes currently working in `party` that `team` has no place for. Applying
- * a team is destructive to the party you already have, and this is the sentence
- * that warns you before it happens: "Livia and Olias are in your party and not
- * in this team".
- *
- * A hero with an empty build is doing nothing and is not worth warning about.
- * Each hero is named once even if the party somehow lists it twice — a
- * duplicate is a party state the client should not produce, and repeating the
- * name in the warning would describe the bug rather than the loss.
- */
-export function droppedByTeam(
-  library: BuildLibrary,
-  party: Team,
-  team: Team,
-): readonly HeroId[] {
-  const wanted = new Set<HeroId>();
-  for (const slot of team.slots) {
-    if (slot.hero !== null) wanted.add(slot.hero);
-  }
-
-  const dropped = new Set<HeroId>();
-  for (const slot of party.slots) {
-    // Slot 0 is the player, who carries no hero and is never dropped.
-    if (slot.hero === null || wanted.has(slot.hero)) continue;
-    if (isFilled(library, slot.build)) dropped.add(slot.hero);
-  }
-  return [...dropped];
 }

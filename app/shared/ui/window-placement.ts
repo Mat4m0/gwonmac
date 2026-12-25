@@ -2,8 +2,6 @@
  * Validates normalized placement shared by Hub and floating Tools windows.
  * One format retains geometry across viewport sizes without storing UI state.
  */
-import { captureCornerPosition, restoreCornerPosition, isCornerPosition } from "../corner-position.js";
-
 export type FloatingWindowViewport = Readonly<{
   width: number;
   height: number;
@@ -115,25 +113,6 @@ export function placeFloatingWindow(
     width,
     height,
   };
-}
-
-export function restoreFloatingPosition(
-  serialized: string | null,
-  viewport: FloatingWindowViewport,
-  size: Readonly<{ width: number; height: number }>,
-): Readonly<{ left: number; top: number }> | null {
-  const stored = storedRecord(serialized);
-  if (!stored || stored.formatVersion !== 1 || !isCornerPosition(stored)) return null;
-  return restoreCornerPosition(stored, viewport, size);
-}
-
-export function serializeFloatingPosition(
-  position: Readonly<{ left: number; top: number }>,
-  viewport: FloatingWindowViewport,
-  size: Readonly<{ width: number; height: number }>,
-): string | null {
-  const stored = captureCornerPosition(position, viewport, size);
-  return stored === null ? null : JSON.stringify({ formatVersion: 1, ...stored });
 }
 
 export function serializeFloatingWindowPlacement(

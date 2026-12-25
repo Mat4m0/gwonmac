@@ -45,6 +45,7 @@ import type { NativeMapGraphicsLayer } from "./native-map-graphics-layer.js";
 import type { NativeCompassTerrainLayer } from "./native-compass-terrain-layer.js";
 import {
   projectMissionMapContentBox,
+  projectTerrain,
 } from "./map-projections.js";
 import { captureCartographyEvidence } from "./evidence-capture.js";
 import { createCompassDock, type CompassDockSection } from "./compass-dock.js";
@@ -758,11 +759,7 @@ export function mountCartographyOverlay(options: Readonly<{
           && state.currentInstance.status === "ready"
           && terrain !== null
         ) {
-          const projection = tileProjection === null ? null : {box: tileProjection.box, clip: tileProjection.clip,
-            transform: {a: tileProjection.transform.a * terrain.mapUnitsPerPixel, b: 0, c: 0,
-              d: tileProjection.transform.d * terrain.mapUnitsPerPixel,
-              e: tileProjection.transform.e + terrain.mapLeft * tileProjection.transform.a,
-              f: tileProjection.transform.f + terrain.mapTop * tileProjection.transform.d}};
+          const projection = tileProjection === null ? null : projectTerrain(tileProjection, terrain);
           if (projection === null) missionTerrainLayer.hide();
           else missionTerrainLayer.update({
             projection,

@@ -11,7 +11,6 @@ import { DEFAULT_CUSTOM_UI_THEME, normaliseCustomUiTheme } from "../ui-theme.js"
 import { setting } from "./define.js";
 
 export const UI_STYLES = ["guild-wars", "obsidian", "custom"] as const;
-export type UiStyle = (typeof UI_STYLES)[number];
 export const UI_FONTS = ["guild-wars", "inter", "system", "avenir", "georgia", "palatino"] as const;
 export type UiFont = (typeof UI_FONTS)[number];
 export const CONTROLLER_PROMPT_STYLES = ["game-default", "playstation"] as const;

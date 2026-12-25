@@ -8,10 +8,8 @@ import {
   AllowlistError,
   AppError,
   ERROR_CODES,
-  GwError,
   HttpStatusError,
   NotReadyError,
-  SecureStorageError,
   ValidationError,
   errorCode,
   isErrorCode,
@@ -38,11 +36,10 @@ describe("error catalogue", () => {
 
 describe("errorCode", () => {
   it("returns the code of every AppError subclass", () => {
-    assert.equal(errorCode(new GwError("disk_full", "no space")), "disk_full");
+    assert.equal(errorCode(new AppError("disk_full", "no space")), "disk_full");
     assert.equal(errorCode(new ValidationError("bad input")), "validation");
     assert.equal(errorCode(new AllowlistError("blocked")), "allowlist");
     assert.equal(errorCode(new NotReadyError("not yet")), "not_ready");
-    assert.equal(errorCode(new SecureStorageError("locked")), "secure_storage");
     assert.equal(errorCode(new HttpStatusError(503)), "http_status");
   });
 

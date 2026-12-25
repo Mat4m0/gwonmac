@@ -114,13 +114,6 @@ export function errorCode(error: unknown): ErrorCode {
   return error instanceof AppError ? error.code : "unknown";
 }
 
-export class GwError extends AppError {
-  constructor(code: ErrorCode, message: string, options?: ErrorOptions) {
-    super(code, message, options);
-    this.name = "GwError";
-  }
-}
-
 export class ValidationError extends AppError {
   constructor(message: string, options?: ErrorOptions) {
     super("validation", message, options);
@@ -139,13 +132,6 @@ export class NotReadyError extends AppError {
   constructor(message: string, options?: ErrorOptions) {
     super("not_ready", message, options);
     this.name = "NotReadyError";
-  }
-}
-
-export class SecureStorageError extends AppError {
-  constructor(message: string, options?: ErrorOptions) {
-    super("secure_storage", message, options);
-    this.name = "SecureStorageError";
   }
 }
 

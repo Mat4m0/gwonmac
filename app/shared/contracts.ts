@@ -37,8 +37,6 @@ import type { AppSettings, RendererWritableSetting } from "./settings/index.js";
 import { RELEASE_REPO } from "./project-identity.js";
 import { TRADE_SOURCE_URLS } from "./trade-chat.js";
 
-export type BuildKind = "jspi";
-
 export interface SnapshotMetadata {
   size: number;
   chunkSize: number;
@@ -349,13 +347,6 @@ export type ExternalLinkKind =
   | "kamadanTrade"
   | "preSearingTrade";
 
-/**
- * Directories the renderer may ask to reveal in Finder. A closed enum, never
- * a path: the renderer names an intent, main resolves the location, and no
- * filesystem path crosses the bridge in either direction.
- */
-export type RevealKind = "gameData";
-
 // The application and website both use this canonical release location.
 export const EXTERNAL_URLS: Record<ExternalLinkKind, string> = {
   github: `https://github.com/${RELEASE_REPO}`,
@@ -441,15 +432,6 @@ export type AppUpdateState =
       lastCheckedAt?: string;
       reason: AppUpdateErrorCode;
     };
-
-export type SettingsPane =
-  | "data"
-  | "templates"
-  | "display"
-  | "maps"
-  | "controls"
-  | "updates"
-  | "advanced";
 
 /**
  * Why a selected or required feature is absent from the served session:
@@ -654,7 +636,6 @@ export type RendererCommand =
   | { type: "input.reset" }
   | { type: "input.release"; code: string }
   | { type: "text.edit"; command: TextEditCommand }
-  | { type: "accounts.settings.open" }
   | { type: "tools.toggle" }
   | { type: "trade.toggle" }
   | { type: "whispers.toggle" }
@@ -838,8 +819,6 @@ export interface CoreGwNativeApiBase {
   app: {
     showLauncher: Invoke<G["appShowLauncher"]>;
     openExternal: Invoke<G["appOpenExternal"]>;
-    /** Reveal a named app directory in Finder. */
-    reveal: Invoke<G["appRevealPath"]>;
     /** Shows the launcher's Settings, at a section or control when given. */
     openSettings: Invoke<G["appOpenSettings"]>;
     requestQuit: Invoke<G["appRequestQuit"]>;

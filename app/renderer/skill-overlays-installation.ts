@@ -45,5 +45,3 @@ export function createSkillOverlaysInstallation(
     wantCooldowns(wanted: boolean) { cooldownsWanted = wanted; apply(); },
   });
 }
-
-export type SkillOverlays = ReturnType<typeof createSkillOverlaysInstallation>;
