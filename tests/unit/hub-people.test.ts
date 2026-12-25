@@ -265,7 +265,7 @@ test('with Whispers off a kept whisper row opens nothing and says why', async ()
     assert.throws(() => row.run(task), { message: 'Whispers is off.' });
     assert.throws(() => scoped.run(task), { message: 'Whispers is off.' });
     set({ ...ALL_TOOLS, gwonmacTools: false });
-    assert.throws(() => row.run(task), { message: 'Off while you play the plain game.' });
+    assert.throws(() => row.run(task), { message: 'Features are turned off.' });
     assert.deepEqual([session.state.conversations, session.state.visible, opened], [[], false, []]);
     assert.equal(page().some(each => each.id === 'person:whisper'), false, 'the page offers no Whisper while Whispers is off');
   });

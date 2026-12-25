@@ -15,7 +15,7 @@ architecture.
 Core is required and has no player switch: file compatibility, the Guild Wars
 cursor, native double-click, the Hub (Command-R), and pre-game reload. Every other
 feature, Character Switch (Command-E) included, is a Feature that the plain game
-turns off. New players start in the plain game. Turning it off selects a
+turns off. New players start in the plain game. Turning on Use Features selects a
 Tools-capable module and needs a restart; after that, every Feature has its own
 live switch. `FEATURES` in `app/features/index.ts` lists the shipped Features, and the
 [website feature pages](https://www.gwonmac.com/docs) describe them for players.

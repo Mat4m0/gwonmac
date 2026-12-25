@@ -1,8 +1,7 @@
 /* The Settings page inside the Hub: the same page, in the player's Hub theme (Classic, Modern or
    their own colours). The page reads launcher tokens; here each one it reads points at the Hub
    token for the same role, so its dialogs, buttons and links follow the theme too and no
-   launcher gold or red is left. Radii, the small type sizes and the Feature kind colours, which
-   paint each Feature's art, stay the launcher's.
+   launcher gold or red is left. Radii and the small type sizes stay the launcher's.
    tests/unit/the-ui-system-has-one-place-to-change-a-colour.test.ts checks that every launcher
    colour the page reads is listed here. Below the tokens: only the space the Hub panel gives. */
 .hub-settings-host { height: 100%; min-height: 0; }
@@ -20,9 +19,6 @@
   --surface-hover: var(--ui-row-hover);
   --surface-selected: var(--ui-selection-fill);
   --surface-row: var(--ui-well-fill);
-  --picture-floor: var(--ui-well);
-  --badge-ground: var(--ui-overlay-fill);
-  --glow: var(--ui-accent-soft-fill);
   --line: var(--ui-line-soft);
   --line-strong: var(--ui-edge);
   --switch-track: var(--ui-line);
@@ -36,7 +32,7 @@
   --gold-tint: var(--ui-accent-soft-fill);
   --gold-tint-strong: var(--ui-selection-fill);
   --gold-line: var(--ui-accent-line);
-  --gold-gradient: var(--ui-primary-fill);
+  --primary-fill: var(--ui-primary-fill);
   --on-gold: var(--ui-primary-ink);
   --nav-active-text: var(--ui-selection-ink);
   --selection-text: var(--ui-accent-ink);
@@ -52,7 +48,7 @@
   --danger-text: var(--ui-danger);
   --danger-tint: var(--ui-danger-soft-fill);
   /* Depth. */
-  --inset-highlight: var(--ui-shadow-raised);
+  --primary-shadow: var(--ui-shadow-raised);
   --switch-knob-shadow: var(--ui-shadow-raised);
   --scrim: var(--ui-overlay-fill);
   --shadow-pop: var(--ui-shadow);

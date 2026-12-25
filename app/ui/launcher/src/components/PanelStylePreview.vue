@@ -19,7 +19,7 @@ const font = computed(() => ({ "guild-wars": 'Palatino, serif', inter: 'Inter, s
       <div class="sample-title" :style="{ background: theme.windowGradient ? `linear-gradient(${theme.titlebar}, ${theme.window})` : theme.titlebar, color: ink }">Build Library</div>
       <div class="sample-body" :style="{ background: theme.surface }">
         <span :style="{ color: muted }">Your saved builds</span>
-        <div class="sample-selection" :style="{ background: theme.selected, color: accessibleForeground(theme.text, [theme.selected]) }">Ranger · Exploration</div>
+        <div class="sample-selection" :style="{ background: theme.selected, color: accessibleForeground(theme.text, [theme.selected]) }">Ranger, exploration</div>
         <div class="sample-input" :style="{ background: theme.recessed, color: muted, borderColor: theme.border }">Search builds…</div>
         <strong :style="{ color: accessibleForeground(theme.accent, [theme.surface]) }">View build</strong>
       </div>

@@ -274,8 +274,8 @@ Guild Wars cursor and native double-click, and every launch gets the sound
 decode repair. These behaviors have no player switch when their proof passes.
 
 Optional Features are off by default: new players start in the plain game.
-[Settings](settings.md) (rule 6) owns the launch mode: what **Play the plain game**
-stores, the restart it needs, and the Features-page strip that says so. This
+[Settings](settings.md) (rule 6) owns the launch mode: what **Use Features**
+stores, the restart it needs, and the Features-page row that says so. This
 page owns what each launch loads. Every Feature except Progress and Team Apply
 also has its own switch; those two follow the Features they `require`.
 
@@ -287,12 +287,12 @@ implementation only through uncalled dynamic imports. Shared validation,
 settings fields, labels, disabled menu entries, and fixed companion ABI metadata
 remain Core metadata. Tools implementation bytes may remain in the package.
 
-Turning **Play the plain game** on during a Feature-capable launch immediately
+Turning **Use Features** off during a Feature-capable launch immediately
 removes Feature surfaces, shortcuts, aliases, observers, commands, file access,
 and Trade network activity. It does not restart the game. The difference between
 saved state and launch selection is the pending-unload state, which the Features
 page shows as a restart notice. A restart selects the Core preload and module
-graph; turning the plain game off again before that restart reactivates the
+graph; turning it on again before that restart reactivates the
 already-loaded Features runtime and clears the notice.
 
 After that restart, each Feature's own switch (for example Build Library,

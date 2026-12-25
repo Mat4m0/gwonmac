@@ -160,7 +160,7 @@ saves, accounts, Builds and settings stay. The Feature's own switch keeps its
 saved choice, so the Feature returns by itself when a release proves the build.
 
 **The plain game.** A player who plays the plain game (Features off) sees
-"Off while you play the plain game." on every card, and the build check does
+the reason once, at the Use Features switch, and the build check does
 not change that line. The switches wait as stored. The build check still
 matters the next time they turn Features on.
 

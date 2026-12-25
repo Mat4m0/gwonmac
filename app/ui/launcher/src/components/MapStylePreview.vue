@@ -30,7 +30,7 @@ const boundary = "M0 120 L50 90 L92 104 L138 54 L190 70 L230 28 L320 40";
         </g>
       </g>
     </svg>
-    <figcaption>Style preview · markers show what remains. Cell outlines appear on hover.</figcaption>
+    <figcaption>Preview. Markers show what remains. Cell outlines appear on hover.</figcaption>
   </figure>
 </template>
 

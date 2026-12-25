@@ -10,7 +10,7 @@ Trade Chat is a window to browse recent trade messages from Kamadan and Pre-Sear
 Drag the window by its title bar and resize it from its corner; every game window keeps that place and size. In the launcher's Features tab, **Put back** under **Trade window position** returns it to its default place.
 
 ### Details
-- **Turn on:** :setting[Trade Chat]{to="features/tool:trade-chat"}, off while you play the :setting[plain game]{to="features/gwonmacTools"}.
+- **Turn on:** :setting[Trade Chat]{to="features/tool:trade-chat"}, needs :setting[Use Features]{to="features/gwonmacTools"}.
 - **Open:** <kbd>⌘</kbd> <kbd>K</kbd>, **View → Trade Chat**, the chat command `/trade`, or `trade` and an item in the Hub.
 - **Limits:** works outside PvP. When the feed drops, it shows “Waiting for Kamadan to reconnect” with a **Retry** button. **Whisper** in an offer needs [Whispers]($docs.whispers) on.
 

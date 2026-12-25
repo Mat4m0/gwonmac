@@ -41,7 +41,7 @@ test.each([
   { reason: 'not-proven', scenario: 'patch-day', query: 'chat filters', id: 'chatFilters', title: 'Chat Filters', text: BUILD_CHECK_FAILED, primary: 'Chat Filters is off', opens: null },
   { reason: 'checking', scenario: 'checking', query: 'whispers', id: 'whispers', title: 'Whispers', text: 'Checking this Guild Wars build…', primary: 'Whispers is off', opens: null },
   { reason: 'needs-restart', scenario: 'restart', query: 'whispers', id: 'whispers', title: 'Whispers', text: 'Starts after you restart the launcher.', primary: 'Whispers is off', opens: null },
-  { reason: 'plain-game', scenario: 'plain-game', query: 'whispers', id: 'whispers', title: 'Whispers', text: 'Off while you play the plain game.', primary: 'Whispers is off', opens: null },
+  { reason: 'plain-game', scenario: 'plain-game', query: 'whispers', id: 'whispers', title: 'Whispers', text: 'Features are turned off.', primary: 'Whispers is off', opens: null },
 ] as const)('$reason: “$query” finds $title with its reason', async ({ scenario, query, id, title, text, primary, opens }) => {
   await mountFixture(scenario ? `&features=${scenario}` : '');
   await ask(query);
@@ -71,7 +71,7 @@ test.each([
 test('the scope word of an off Feature finds its row, and the Feature adds nothing else', async () => {
   await mountFixture('&features=plain-game');
   await ask('whisper romi');
-  expect(q('.hub-row[data-id="feature:whispers"] .hub-detail')?.textContent).toBe('Off while you play the plain game.');
+  expect(q('.hub-row[data-id="feature:whispers"] .hub-detail')?.textContent).toBe('Features are turned off.');
   // Whispers' own Features row, and every person row it would add, stay away.
   expect([...document.querySelectorAll<HTMLElement>('.hub-row')].map(row => row.dataset.id)).toEqual(['feature:whispers']);
   // Enter on a reason with no action runs nothing; Home's empty search lists no off Feature.

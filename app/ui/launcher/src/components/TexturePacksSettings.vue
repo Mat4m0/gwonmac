@@ -89,7 +89,7 @@ async function remove(id: string) {
 <template>
   <div class="settings-heading-row">
     <div><h1>Texture packs</h1><p>Give Guild Wars a different look. Add a .tpf file you downloaded, then choose it below.</p></div>
-    <button class="primary small" :disabled="busy" @click="importPack"><Upload />Add .tpf file</button>
+    <button class="secondary small" :disabled="busy" @click="importPack"><Upload />Add .tpf file</button>
   </div>
   <p class="texture-pack-note">Your choice is used for every account. If the game is open, close it and open it again to see the change.</p>
   <fieldset class="texture-pack-list" data-setting="texture-packs" :disabled="busy">
@@ -97,13 +97,12 @@ async function remove(id: string) {
     <div class="texture-pack-card" :class="{ selected: texturePacks.selectedPackId === null }">
       <label><input type="radio" name="texture-pack" :checked="texturePacks.selectedPackId === null" @change="select(null)" />
       <span><strong>Original Guild Wars</strong><small>Use the game’s original look.</small></span></label>
-      <span class="pack-ready">Ready</span>
     </div>
     <div v-for="pack in texturePacks.packs" :id="`texture-pack-${pack.id}`" :key="pack.id" tabindex="-1" class="texture-pack-card" :class="{ selected: texturePacks.selectedPackId === pack.id, unavailable: pack.status !== 'ready' }">
       <label><input type="radio" name="texture-pack" :checked="texturePacks.selectedPackId === pack.id" :disabled="pack.status !== 'ready'" @change="select(pack.id)" />
-      <span class="texture-pack-copy"><strong>{{ pack.name }}</strong><small>{{ pack.mappings }} changed images · {{ size(pack.sourceBytes) }} · Added {{ new Date(pack.importedAt).toLocaleDateString() }}</small></span>
+      <span class="texture-pack-copy"><strong>{{ pack.name }}</strong><small>{{ pack.mappings }} changed images, {{ size(pack.sourceBytes) }}, added {{ new Date(pack.importedAt).toLocaleDateString() }}</small></span>
       </label>
-      <span :class="pack.status === 'ready' ? 'pack-ready' : 'pack-warning'">{{ pack.status === 'ready' ? 'Ready' : 'File missing' }}</span>
+      <span v-if="pack.status !== 'ready'" class="pack-warning">File missing</span><span v-else />
       <button type="button" class="icon-button" :aria-label="`Remove ${pack.name}`" @click="remove(pack.id)"><Trash2 /></button>
     </div>
   </fieldset>

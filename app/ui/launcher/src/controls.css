@@ -8,7 +8,7 @@
    names outside .settings-view. */
 :where(:root[data-launcher]) :is(.primary, .secondary, .quiet, .danger-button), .settings-view :is(.primary, .secondary, .quiet, .danger-button) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 9px 16px; border-radius: var(--radius-md); font-size: var(--fs-md); white-space: nowrap; }
 :where(:root[data-launcher]) :is(.primary, .secondary, .danger-button):disabled, .settings-view :is(.primary, .secondary, .danger-button):disabled { opacity: .45; cursor: default; }
-:where(:root[data-launcher]) .primary, .settings-view .primary { color: var(--on-gold); font-weight: 700; background: var(--gold-gradient); box-shadow: var(--inset-highlight); }
+:where(:root[data-launcher]) .primary, .settings-view .primary { color: var(--on-gold); font-weight: 600; background: var(--primary-fill); box-shadow: var(--primary-shadow); }
 :where(:root[data-launcher]) .primary:hover:not(:disabled), .settings-view .primary:hover:not(:disabled) { filter: brightness(1.05); }
 :where(:root[data-launcher]) .secondary, .settings-view .secondary { color: var(--text); border: 1px solid var(--line); background: var(--control); }
 :where(:root[data-launcher]) .secondary:hover:not(:disabled), .settings-view .secondary:hover:not(:disabled) { border-color: var(--line-strong); background: var(--surface-hover); }
@@ -27,7 +27,7 @@
 :where(:root[data-launcher]) .form-actions.spread > span, .settings-view .form-actions.spread > span { flex: 1; }
 /* Tabs on one bar: Home's News and Dailies, and a Feature page's General, Settings and Feedback. */
 :where(:root[data-launcher]) .segmented, .settings-view .segmented { display: flex; padding: 4px; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius-md); }
-:where(:root[data-launcher]) .segmented button, .settings-view .segmented button { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--radius-sm); color: var(--muted); background: transparent; }
+:where(:root[data-launcher]) .segmented button, .settings-view .segmented button { display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: var(--radius-sm); color: var(--muted); background: transparent; font-size: var(--fs-md); }
 :where(:root[data-launcher]) .segmented button:hover, .settings-view .segmented button:hover { color: var(--text); }
 :where(:root[data-launcher]) .segmented button[aria-selected="true"], .settings-view .segmented button[aria-selected="true"] { color: var(--text); background: var(--surface-selected); }
 :where(:root[data-launcher]) .segmented svg, .settings-view .segmented svg { width: 18px; height: 18px; }
@@ -35,6 +35,18 @@
 :where(:root[data-launcher]) .pill { padding: 6px 12px; border: 1px solid transparent; border-radius: var(--radius-pill); color: var(--muted); background: transparent; font-size: var(--fs-xs); }
 :where(:root[data-launcher]) .pill:hover { color: var(--text); }
 :where(:root[data-launcher]) .pill[aria-pressed="true"] { color: var(--text); background: var(--control); border-color: var(--line); }
+
+/* One checkbox for a row and for the account picker: a native box, or a span in a button with
+   role=checkbox. Gold with a dark tick when it is on. */
+.checkbox { appearance: none; position: relative; flex: none; width: 18px; height: 18px; margin: 0; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--control); cursor: pointer; }
+.checkbox:is(:checked, .checked) { border-color: var(--gold); background: var(--gold); }
+.checkbox:is(:checked, .checked)::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--on-gold); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.checkbox:disabled, :disabled > .checkbox { cursor: default; }
+/* Menus and disclosures draw the launcher's own chevron instead of the platform's. */
+:where(:root[data-launcher]) select, .settings-view select { appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: right 16px center, right 11px center; background-size: 5px 5px; background-repeat: no-repeat; }
+:where(:root[data-launcher]) summary, .settings-view summary { display: flex; align-items: center; gap: 10px; width: fit-content; list-style: none; cursor: pointer; }
+:where(:root[data-launcher]) summary::before, .settings-view summary::before { content: ""; flex: none; width: 6px; height: 6px; margin-left: 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+:where(:root[data-launcher]) details[open] > summary::before, .settings-view details[open] > summary::before { transform: rotate(45deg); }
 
 /* A small label beside a name: a Feature's region, a Beta news story or a Feature still in
    development. Both windows load it, so the Hub's Settings page draws the same label. */

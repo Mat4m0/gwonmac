@@ -11,7 +11,7 @@ test("a refused map edit says so on the Exploration grid page and keeps the save
       await window.launcherNative.experience.completeSetup({ enableTools: false });
     });
     const settings = await openFeatures(fixture, "cartography");
-    await expect(settings.locator(".feature-head").getByText("Off while you play the plain game.", { exact: true })).toBeVisible();
+    await expect(settings.locator(".feature-head").getByText("Features are turned off.", { exact: true })).toBeVisible();
     await fixture.app.evaluate(({ ipcMain, BrowserWindow }) => {
       ipcMain.removeHandler("gw:launcher:settings:update");
       ipcMain.handle("gw:launcher:settings:update", () => { throw new Error("offline fixture save refusal"); });

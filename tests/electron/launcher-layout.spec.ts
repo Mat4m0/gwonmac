@@ -61,7 +61,7 @@ async function expectNoHorizontalClipping(
     fixture.page.getByRole("button", { name: "Settings" }),
     fixture.page.getByRole("button", { name: "Add account" }),
     fixture.page.locator(".account-card").first().getByRole("button", { name: "Edit" }),
-    fixture.page.locator(".account-card").first().getByRole("button", { name: /^Repair game files for / }),
+    fixture.page.locator(".account-card").first().getByRole("button", { name: /^Play / }),
     fixture.page.locator(".launchbar .launch"),
   ];
   for (const control of criticalControls) {
@@ -82,7 +82,7 @@ test("minimum window and 200% zoom keep primary launcher controls reachable", as
   });
   try {
     await fixture.page.getByRole("button", { name: "Continue" }).click();
-    await fixture.page.getByRole("button", { name: "Play the plain game" }).click();
+    await fixture.page.getByRole("button", { name: "Not now" }).click();
     await fixture.page.getByRole("button", { name: "Accounts", exact: true }).click();
     await fixture.page.getByRole("button", { name: "Add account" }).click();
     const dialog = fixture.page.getByRole("dialog", { name: "Add account" });

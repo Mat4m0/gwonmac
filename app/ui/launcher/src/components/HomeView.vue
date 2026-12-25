@@ -56,7 +56,7 @@ const weekColumns = computed(() => weekCategories.filter((category) => today.val
 function weekEntry(day: DailyDay, category: DailyCategory): string { return day.activities.find((activity) => activity.category === category)?.title ?? "—"; }
 function columnLabel(category: DailyCategory): string { return today.value.activities.find((activity) => activity.category === category)?.label ?? category; }
 const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "short", day: "numeric" });
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
+const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
 const changesIn = computed(() => {
   const minutes = Math.max(0, Math.ceil((today.value.endsAt.getTime() - now.value.getTime()) / 60_000));
   return minutes >= 60 ? `Changes in ${Math.floor(minutes / 60)}h ${minutes % 60}m` : `Changes in ${minutes}m`;
@@ -114,18 +114,17 @@ function dateLabel(story: LauncherNewsStory): string {
 <template>
   <section class="hero-panel news-hero" @mouseenter="hovered = true" @mouseleave="hovered = false" @focusin="focusWithin = true" @focusout="leaveHeroFocus">
     <div v-if="contentTab === 'news' && snapshot.preferences.content.news && activeStory" class="hero-copy news-hero-copy">
-      <Transition name="news-fade" mode="out-in"><div :key="activeStory.id"><h1>{{ activeStory.title }}</h1><div class="hero-source"><NewsSourceMark :source="activeStory.source" large /><span>{{ sourceLabel(activeStory) }}</span><span aria-hidden="true">·</span><time :datetime="activeStory.startsAt ?? activeStory.publishedAt">{{ dateLabel(activeStory) }}</time></div><p>{{ activeStory.summary }}</p><button class="text-link" @click="openStory(activeStory)">{{ activeStory.action === 'article' ? 'Read more' : 'Open on Guild Wars Wiki' }} <ExternalLink v-if="activeStory.action === 'external'" /></button></div></Transition>
+      <Transition name="news-fade" mode="out-in"><div :key="activeStory.id"><h1>{{ activeStory.title }}</h1><div class="hero-source"><NewsSourceMark :source="activeStory.source" large /><span>{{ sourceLabel(activeStory) }}</span><time :datetime="activeStory.startsAt ?? activeStory.publishedAt">{{ dateLabel(activeStory) }}</time></div><p>{{ activeStory.summary }}</p><button class="text-link" @click="openStory(activeStory)">{{ activeStory.action === 'article' ? 'Read more' : 'Open on Guild Wars Wiki' }} <ExternalLink v-if="activeStory.action === 'external'" /></button></div></Transition>
       <div v-if="featured.length > 1" class="story-controls" aria-label="Featured news controls">
         <button aria-label="Previous story" @click="moveFeatured(-1)"><ChevronLeft /></button>
         <span>{{ featuredIndex + 1 }} / {{ featured.length }}</span>
         <button :aria-label="rotationLabel" :aria-pressed="rotationPaused" :disabled="reducedMotion" @click="emit('preferences', { autoRotateNews: !snapshot.preferences.content.autoRotateNews })"><Pause v-if="snapshot.preferences.content.autoRotateNews || reducedMotion" /><Play v-else /></button>
         <button aria-label="Next story" @click="moveFeatured(1)"><ChevronRight /></button>
-        <small v-if="reducedMotion" class="motion-note">Reduced Motion</small>
       </div>
     </div>
-    <div v-else-if="contentTab === 'news' && snapshot.preferences.content.news" class="hero-copy"><h1>News will appear here.</h1><p v-if="snapshot.news.status === 'loading'">Checking Guild Wars and GWonMac for updates…</p><p v-else>Connect to the internet to refresh your news.</p></div>
-    <div v-else-if="snapshot.preferences.content.dailies" class="hero-copy"><h1>Plan today’s adventure.</h1><p>See daily activities now and the week ahead.</p></div>
-    <div v-else class="hero-copy"><h1>Your accounts. One launcher.</h1><p>Choose an account below when you are ready to play.</p></div>
+    <div v-else-if="contentTab === 'news' && snapshot.preferences.content.news" class="hero-copy"><h1>No news yet</h1><p v-if="snapshot.news.status === 'loading'">Checking Guild Wars and GWonMac for updates…</p><p v-else>Connect to the internet to refresh your news.</p></div>
+    <div v-else-if="snapshot.preferences.content.dailies" class="hero-copy"><h1>Daily activities</h1><p>{{ changesIn }}, at {{ timeFormat.format(today.endsAt) }}.</p></div>
+    <div v-else class="hero-copy"><h1>Guild Wars Reforged</h1><p>Choose your accounts below, then press Play.</p></div>
   </section>
 
   <section v-if="snapshot.preferences.content.news || snapshot.preferences.content.dailies" class="home-panel">
@@ -136,11 +135,11 @@ function dateLabel(story: LauncherNewsStory): string {
     <div v-if="contentTab === 'news'" id="news-panel" role="tabpanel" aria-labelledby="news-tab"><NewsFeed :news="snapshot.news" :limit="5" @select="openStory" @settings="emit('settings')" @all="emit('read', null)" /></div>
     <div v-else id="dailies-panel" role="tabpanel" aria-labelledby="dailies-tab" class="daily-view">
       <div class="panel-head"><h2>Dailies</h2><button class="quiet small" @click="emit('settings')"><SlidersHorizontal />Customize</button></div>
-      <div class="daily-date"><span>Today · {{ dayFormat.format(now) }}</span><strong>{{ changesIn }}</strong><small>{{ timeFormat.format(today.endsAt) }} local time</small></div>
+      <p class="daily-date"><span>{{ dayFormat.format(now) }}</span>{{ changesIn }}, at {{ timeFormat.format(today.endsAt) }}</p>
       <ul class="daily-list"><li v-for="daily in today.activities" :key="daily.category" class="daily-item"><span class="daily-icon" aria-hidden="true"><component :is="dailyIcons[daily.category]" /></span><span class="daily-category">{{ daily.label }}</span><strong>{{ daily.title }}</strong></li></ul>
       <table v-if="weekExpanded" class="daily-week">
         <thead><tr><th scope="col">Starts</th><th v-for="category in weekColumns" :key="category" scope="col">{{ columnLabel(category) }}</th></tr></thead>
-        <tbody><tr v-for="(day, index) in week" :key="day.startsAt.toISOString()"><th scope="row">{{ index === 0 ? `Next · ${timeFormat.format(day.startsAt)}` : dayFormat.format(day.startsAt) }}</th><td v-for="category in weekColumns" :key="category">{{ weekEntry(day, category) }}</td></tr></tbody>
+        <tbody><tr v-for="(day, index) in week" :key="day.startsAt.toISOString()"><th scope="row">{{ index === 0 ? `Next, ${timeFormat.format(day.startsAt)}` : dayFormat.format(day.startsAt) }}</th><td v-for="category in weekColumns" :key="category">{{ weekEntry(day, category) }}</td></tr></tbody>
       </table>
       <button class="secondary load-more" :aria-expanded="weekExpanded" @click="weekExpanded = !weekExpanded">{{ weekExpanded ? 'Show today only' : 'Show full week' }}</button>
     </div>
@@ -148,18 +147,18 @@ function dateLabel(story: LauncherNewsStory): string {
 </template>
 
 <style scoped>
-.home-tabs { position: sticky; top: -28px; z-index: 3; width: fit-content; margin: 0 0 18px; background: var(--sunken); }
+.home-tabs { width: fit-content; margin: 0 0 18px; background: var(--sunken); }
 .news-hero { overflow: hidden; }
 .news-hero::after { position: absolute; inset: 0; content: ""; pointer-events: none; background: linear-gradient(90deg, var(--art-shade), transparent); }
 .news-hero-copy { z-index: 1; max-width: 570px; }
-.hero-source { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; color: var(--text-soft); font-size: var(--fs-md); font-weight: 500; }
-.story-controls { display: flex; align-items: center; gap: 5px; width: fit-content; margin-top: 22px; padding: 4px; border: 1px solid var(--gold-line); border-radius: var(--radius-md); background: var(--chrome); backdrop-filter: blur(8px); }
-.story-controls button { display: grid; place-items: center; width: 30px; height: 28px; padding: 0; border-radius: 6px; color: var(--text-soft); background: transparent; }
+.hero-source { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; color: var(--text-soft); font-size: var(--fs-md); }
+.hero-source time { color: var(--muted); }
+.story-controls { display: flex; align-items: center; gap: 5px; width: fit-content; margin: 16px 0 0 -8px; }
+.story-controls button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: var(--radius-sm); color: var(--text-soft); background: transparent; }
 .story-controls button:hover, .story-controls button:focus-visible { color: var(--text); background: var(--surface-hover); }
 .story-controls button:disabled { cursor: default; opacity: .55; }
-.story-controls svg { width: 15px; }
-.story-controls span { min-width: 40px; color: var(--muted); font-size: var(--fs-2xs); text-align: center; }
-.story-controls .motion-note { margin: 0 7px 0 3px; color: var(--muted); font-size: 10px; }
+.story-controls svg { width: 18px; }
+.story-controls span { min-width: 40px; color: var(--muted); font-size: var(--fs-xs); text-align: center; }
 .news-fade-enter-active, .news-fade-leave-active { transition: opacity 160ms ease; }
 .news-fade-enter-from, .news-fade-leave-to { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .news-fade-enter-active, .news-fade-leave-active { transition: none; } }

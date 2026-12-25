@@ -6,7 +6,7 @@ Turn it on. The numbers show at once.
 Pick one :setting[Timer color]{to="features/skillCooldownColor"} for all eight timers: red, cream, gold, blue, or **Custom**.
 
 ### Details
-- **Turn on:** :setting[Skill Cooldowns]{to="features/tool:skill-cooldowns"}, off while you play the :setting[plain game]{to="features/gwonmacTools"}.
+- **Turn on:** :setting[Skill Cooldowns]{to="features/tool:skill-cooldowns"}, needs :setting[Use Features]{to="features/gwonmacTools"}.
 - **Open:** always visible once on. It has no window or shortcut.
 
 > It works in PvE only.

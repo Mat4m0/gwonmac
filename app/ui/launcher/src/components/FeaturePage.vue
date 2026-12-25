@@ -24,6 +24,7 @@ import { REGION_WORDS, cardFeature, changelogOf, featureStageLabel, presenceTag,
 import { switchOf, type FeatureStatus } from "@shared/feature-status";
 import DiscordIcon from "./DiscordIcon.vue";
 import FeatureArt from "./FeatureArt.vue";
+import FeatureSwitch from "./FeatureSwitch.vue";
 import FeatureSettings, { hasFeatureSettings } from "./FeatureSettings.vue";
 import FeedbackForm from "./FeedbackForm.vue";
 import MarkdownBody from "./MarkdownBody.vue";
@@ -91,7 +92,7 @@ const uses = computed(() => {
 });
 const usesGame = computed(() => uses.value.sees.length + uses.value.draws.length + uses.value.does.length > 0);
 const needs = computed(() => ("requires" in props.feature ? props.feature.requires : []).flatMap((id) => cardFeature(id) ?? []));
-/** The switch the header button moves; Settings search opens the page at it. */
+/** The saved switch the header moves; Settings search opens the page at it. */
 const switchSetting = computed(() => `tool:${switchOf(props.feature)}`);
 /** "Beta" or "Dev" beside the name of a Feature still in development: Beta ships in every build, Dev only in development builds. */
 const stageLabel = computed(() => featureStageLabel(props.feature));
@@ -116,7 +117,7 @@ const feedbackFeature = computed(() => ({
       <div class="head-copy">
         <h1 tabindex="-1">{{ feature.name }}<span v-if="stageLabel" class="chip accent stage-label">{{ stageLabel }}</span></h1>
         <p class="head-summary">{{ feature.summary }}</p>
-        <p id="feature-status" class="head-status" :class="status.resolution.on ? 'on' : status.tone">
+        <p id="feature-status" class="head-status" :class="status.resolution.on ? undefined : status.tone">
           <template v-if="status.resolution.on"><Check aria-hidden="true" />On</template>
           <template v-else-if="status.needs">Needs <button class="text-link" @click="emit('open', status.needs.id)">{{ status.needs.name }}</button>. Turn it on first.</template>
           <template v-else-if="reason === 'needs-update'">{{ status.text }} <button class="text-link" @click="emit('settings', { section: 'updates' })">Check for updates</button></template>
@@ -125,7 +126,7 @@ const feedbackFeature = computed(() => ({
       </div>
       <div class="head-action">
         <button v-if="status.needs" class="primary" @click="emit('turnOn', status.needs)">Turn on {{ status.needs.name }}</button>
-        <button v-else :class="status.checked ? 'secondary' : 'primary'" :disabled="status.locked" :data-setting="switchSetting" aria-describedby="feature-status" @click="emit('toggle', !status.checked)">{{ status.checked ? "Turn off" : "Turn on" }}</button>
+        <FeatureSwitch v-else :checked="status.checked" :label="feature.name" :locked="status.locked" :data-setting="switchSetting" describedby="feature-status" @change="emit('toggle', $event)" />
       </div>
     </header>
 
@@ -149,9 +150,9 @@ const feedbackFeature = computed(() => ({
         <section aria-labelledby="uses-title">
           <h2 id="uses-title">What it uses</h2>
           <div v-if="usesGame" class="uses">
-            <div v-if="uses.sees.length" class="use"><span class="use-icon" aria-hidden="true"><Eye /></span><h3>Sees in the game</h3><ul><li v-for="line in uses.sees" :key="line">{{ line }}</li></ul></div>
-            <div v-if="uses.draws.length" class="use"><span class="use-icon" aria-hidden="true"><PenLine /></span><h3>Draws on the game screen</h3><ul><li v-for="line in uses.draws" :key="line">{{ line }}</li></ul></div>
-            <div v-if="uses.does.length" class="use"><span class="use-icon" aria-hidden="true"><MousePointerClick /></span><h3>Does in the game</h3><ul><li v-for="line in uses.does" :key="line">{{ line }}</li></ul></div>
+            <div v-if="uses.sees.length" class="use"><h3><Eye aria-hidden="true" />Sees in the game</h3><ul><li v-for="line in uses.sees" :key="line">{{ line }}</li></ul></div>
+            <div v-if="uses.draws.length" class="use"><h3><PenLine aria-hidden="true" />Draws on the game screen</h3><ul><li v-for="line in uses.draws" :key="line">{{ line }}</li></ul></div>
+            <div v-if="uses.does.length" class="use"><h3><MousePointerClick aria-hidden="true" />Does in the game</h3><ul><li v-for="line in uses.does" :key="line">{{ line }}</li></ul></div>
           </div>
           <p class="pledges">
             <span><Globe aria-hidden="true" />{{ uses.network.length ? `Connects to ${uses.network.join(" and ")}` : "No internet connection" }}</span>
@@ -171,7 +172,7 @@ const feedbackFeature = computed(() => ({
 
       <aside class="facts" aria-label="About this Feature">
         <dl>
-          <div><dt>Version</dt><dd>{{ feature.version }}<template v-if="stageLabel"> · {{ stageLabel }}</template></dd></div>
+          <div><dt>Version</dt><dd>{{ feature.version }}<template v-if="stageLabel"> ({{ stageLabel }})</template></dd></div>
           <div v-if="howToUse"><dt>How to use</dt><dd>{{ howToUse }}</dd></div>
           <div><dt>Works in</dt><dd>{{ REGION_WORDS[feature.region] }}</dd></div>
           <div v-if="needs.length"><dt>Needs</dt><dd><template v-for="(each, index) in needs" :key="each.id"><template v-if="index > 0">, </template><button class="text-link" @click="emit('open', each.id)">{{ each.name }}</button></template></dd></div>
@@ -208,22 +209,20 @@ const feedbackFeature = computed(() => ({
 </template>
 
 <style scoped>
-.feature-page { width: 100%; max-width: 1116px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.feature-page { width: 100%; display: flex; flex-direction: column; gap: 24px; }
 .back { align-self: flex-start; min-height: 32px; margin: -12px 0 0 -10px; padding: 6px 10px; border-radius: var(--radius-sm); font-size: var(--fs-sm); }
 .back svg { width: 16px; height: 16px; }
 .feature-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; margin-top: -8px; }
 .head-copy { flex: 1 1 360px; min-width: 0; display: grid; gap: 6px; }
-.head-copy h1 { margin: 0; font-size: var(--fs-page); line-height: 1.1; }
+.head-copy h1 { margin: 0; }
 .head-copy p { margin: 0; }
 .head-summary { color: var(--text-soft); font-size: 15px; }
 .stage-label { margin-left: 12px; font-weight: 600; vertical-align: middle; }
 /* Inline flow, not flex: a flex gap would split "Needs Travel." around its link. */
 .head-status { font-size: var(--fs-sm); }
 .head-status svg { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
-.on { color: var(--success); font-weight: 600; }
 .part-reason { margin: 0 0 10px; font-size: var(--fs-sm); }
 .warning { color: var(--warning); }
-.head-action .primary, .head-action .secondary { min-width: 132px; }
 /* A text link inside a sentence takes no padding of its own. */
 .head-status .text-link, .facts dd .text-link { padding: 0; font: inherit; }
 
@@ -235,11 +234,9 @@ const feedbackFeature = computed(() => ({
 .feature-main section { display: flex; flex-direction: column; gap: 12px; }
 .feature-main h2 { margin: 0; font-size: var(--fs-lg); font-weight: 600; }
 .readme { font-size: 15px; }
-.uses { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
-.use { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-row); }
-.use-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-sm); color: var(--gold-text); background: var(--gold-tint-strong); }
-.use-icon svg { width: 18px; height: 18px; }
-.use h3 { margin: 0; font-size: var(--fs-md); font-weight: 600; }
+.uses { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px 32px; }
+.use h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: var(--fs-md); font-weight: 600; }
+.use h3 svg { width: 16px; height: 16px; color: var(--muted); }
 .use ul { margin: 0; padding-left: 18px; color: var(--text-soft); font-size: var(--fs-sm); line-height: 1.6; }
 .pledges { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; font-size: var(--fs-sm); }
 .pledges span { display: inline-flex; align-items: center; gap: 6px; }

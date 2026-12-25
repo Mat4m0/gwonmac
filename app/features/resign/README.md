@@ -7,7 +7,7 @@ Resign asks before it sends `/resign`. A dialog shows first, so a key press by m
 The dialog accepts Enter only after a short moment, so the key press that opened it cannot also confirm it.
 
 ### Details
-- **Turn on:** :setting[Resign]{to="features/tool:resign"}, off while you play the :setting[plain game]{to="features/gwonmacTools"}. It is off by default.
+- **Turn on:** :setting[Resign]{to="features/tool:resign"}, needs :setting[Use Features]{to="features/gwonmacTools"}. It is off by default.
 - **Open:** its shortcut, which is unassigned by default, **View → Resign…**, or the Hub.
 
 > It works in PvE only, in an outpost or explorable area. Finish or clear your chat draft first.

@@ -67,8 +67,6 @@ export const REGION_WORDS: Readonly<Record<CardFeature["region"], string>> = { p
 /** A card's status: the shared reason words (app/shared/feature-status.ts) for the switch it moves. */
 export const featureStatus = (feature: CardFeature, state: FeatureState, tools: LauncherSnapshot["tools"]): FeatureStatus =>
   sharedStatus(feature, state, tools.features[switchOf(feature)].enabled);
-
-export type CardSize = "large" | "compact";
 export type FeatureFilter = "all" | "on" | string;
 
 export const FEATURE_GROUPS: readonly Readonly<{ id: string; name: string }>[] =

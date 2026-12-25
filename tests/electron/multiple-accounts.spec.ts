@@ -177,7 +177,7 @@ test("fresh startup creates Main and adds an account without restart", { tag: "@
   try {
     await expect(fixture.page).toHaveURL("gw://app/launcher/index.html");
     await fixture.page.getByRole("button", { name: "Continue" }).click();
-    await fixture.page.getByRole("button", { name: "Play the plain game" }).click();
+    await fixture.page.getByRole("button", { name: "Not now" }).click();
     await expect(fixture.page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
     await fixture.page.getByRole("button", { name: "Accounts", exact: true }).click();
     await expect(fixture.page.getByRole("heading", { name: "Main account", exact: true })).toBeVisible();
@@ -362,9 +362,9 @@ test("applies launcher settings to every open profile and reflects in-game chang
     });
     await openFeatures(fixture, "cartography");
     const head = settings.locator(".feature-head");
-    await expect(head.getByRole("button", { name: "Turn on", exact: true })).toBeVisible();
+    await expect(head.getByRole("switch")).not.toBeChecked();
     await games[0]!.evaluate(() => window.gwNative.settings.set({ cartographyGridEnabled: true }));
-    await expect(head.getByRole("button", { name: "Turn off", exact: true })).toBeVisible();
+    await expect(head.getByRole("switch")).toBeChecked();
     await Promise.all(games.map(async game => {
       await expect.poll(() => game.evaluate(() => window.gwToolsSettings().cartographyGridEnabled)).toBe(true);
     }));
@@ -538,7 +538,7 @@ test("the account workspace survives a full application restart", { tag: "@journ
   let restarted: Awaited<ReturnType<typeof launchOfflineAt>> | null = null;
   try {
     await first.page.getByRole("button", { name: "Continue" }).click();
-    await first.page.getByRole("button", { name: "Play the plain game" }).click();
+    await first.page.getByRole("button", { name: "Not now" }).click();
     await first.page.getByRole("button", { name: "Accounts", exact: true }).click();
     await first.page.getByRole("button", { name: "Add account" }).click();
     await first.page.getByLabel("Name").fill("Second account");
@@ -566,18 +566,18 @@ test("global map settings live in the launcher and survive restart", { tag: "@jo
   let restarted: Awaited<ReturnType<typeof launchOfflineAt>> | null = null;
   try {
     await first.page.getByRole("button", { name: "Continue" }).click();
-    await first.page.getByRole("button", { name: "Play the plain game" }).click();
+    await first.page.getByRole("button", { name: "Not now" }).click();
     const settings = await openFeatures(first, "cartography");
-    await expect(settings.locator(".feature-head").getByText("Off while you play the plain game.", { exact: true })).toBeVisible();
+    await expect(settings.locator(".feature-head").getByText("Features are turned off.", { exact: true })).toBeVisible();
     await settings.evaluate(() => window.launcherNative.tools.setFeature({ tool: "maps", enabled: true }));
     await openSettings(first, { section: "appearance" });
     await settings.getByRole("button", { name: "Customize style" }).click();
     await expect(settings.getByRole("region", { name: "Edit Cartographer custom" })).toBeVisible();
     await openFeatures(first);
     if (await settings.locator(".feature-page .back").count()) await settings.locator(".feature-page .back").click();
-    const plain = settings.getByRole("switch", { name: "Play the plain game", exact: true });
-    await plain.click();
-    await expect(plain).not.toBeChecked();
+    const useFeatures = settings.getByRole("switch", { name: "Use Features", exact: true });
+    await useFeatures.click();
+    await expect(useFeatures).toBeChecked();
     await settings.locator('[data-feature="cartography"] .card-link').click();
     await expect(settings.getByRole("heading", { name: "Exploration grid", level: 1 })).toBeVisible();
     await expect(settings.locator(".feature-head").getByText("Starts after you restart the launcher.", { exact: true })).toBeVisible();
@@ -608,7 +608,7 @@ test("renderer recovery stays inside one profile and leaves the launcher alive",
   });
   try {
     await fixture.page.getByRole("button", { name: "Continue" }).click();
-    await fixture.page.getByRole("button", { name: "Play the plain game" }).click();
+    await fixture.page.getByRole("button", { name: "Not now" }).click();
     await fixture.page.evaluate(async () => {
       const id = (await window.launcherNative.state.get()).profiles[0]!.id;
       window.__concurrentProfileOpen = window.launcherNative.profiles.play([id]);
@@ -692,7 +692,7 @@ test("mandatory client repair blocks Play without rejecting and stays global", {
   });
   try {
     await fixture.page.getByRole("button", { name: "Continue" }).click();
-    await fixture.page.getByRole("button", { name: "Play the plain game" }).click();
+    await fixture.page.getByRole("button", { name: "Not now" }).click();
     await expect(fixture.page.getByText("Game files need repair").first()).toBeVisible({
       timeout: 30_000,
     });
@@ -704,8 +704,7 @@ test("mandatory client repair blocks Play without rejecting and stays global", {
     expect(outcome.readiness.state).toBe("repair-required");
     expect(outcome.profiles[0]?.state).toBe("ready");
     expect(fixture.app.windows().filter((page) => page.url() === "gw://app/")).toHaveLength(0);
-    await fixture.page.locator(".launchbar").getByRole("button", { name: "Open Game Files" }).click();
-    await expect(fixture.page.getByRole("button", { name: "Repair game files" })).toBeVisible();
+    await expect(fixture.page.locator(".launchbar").getByRole("button", { name: "Repair game files" })).toBeEnabled();
   } finally {
     await closeOffline(fixture);
   }

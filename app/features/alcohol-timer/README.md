@@ -10,7 +10,7 @@ The timer sits near the top-left of the game view and keeps its distance from th
 If you turn the timer on while already drunk, it can stay hidden until your next drink. Nothing is saved between sessions.
 
 ### Details
-- **Turn on:** :setting[Alcohol Timer]{to="features/tool:alcohol-timer"}, off while you play the :setting[plain game]{to="features/gwonmacTools"}. It is off by default.
+- **Turn on:** :setting[Alcohol Timer]{to="features/tool:alcohol-timer"}, needs :setting[Use Features]{to="features/gwonmacTools"}. It is off by default.
 - **Limits:** PvE only.
 
 > The time is an estimate: one minute per alcohol level.

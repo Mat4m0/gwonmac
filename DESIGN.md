@@ -7,7 +7,7 @@ macOS supplies interaction.
 
 - Use the reviewed static Reforged landscape as environmental key art. Do not
   load the launcher video in utility windows.
-- The launcher title bar shows the gwonmac icon and name, not the Reforged logo.
+- The launcher title bar shows the GWonMac icon and name, not the Reforged logo.
   Guild Wars artwork stays in the key art and the Guild Wars news mark.
 - Keep visual style and typeface independent in in-game GWonMac panels. The
   locally converted Guild Wars body font is the default; Inter/system type is
@@ -42,10 +42,20 @@ macOS supplies interaction.
   in **News** with a way back to the list; Help pages are the Guide. Modals are
   for short decisions and forms only. Launcher and Settings dialogs (`BaseModal`)
   are `min(420px, 100% - 32px)` wide; Hub tool dialogs keep their own widths.
+- The launcher has one frame. The title bar and the launch bar keep their size
+  and place on every page, Settings included. Every page title is `--fs-page`,
+  and content is at most `--page-width` wide.
+- Surfaces are flat: solid colours and one hairline. No gradients, glows, blur,
+  decorative pictures or coloured icon tiles; a Feature shows its icon on a
+  neutral tile. The key art on Home is the one picture.
+- The launch bar says the most urgent thing first, in one line with one action:
+  a failure, then what stops the game, then an account that closed, then updates
+  and downloads. When all is well it says only "Ready to play".
+- On and off is always a switch, named for what is on. Never an inverted switch
+  or a button that changes its label. A disabled action says why beside it.
+- Text states facts. No slogans, and no line that repeats what the control shows.
 - Prefer native hierarchy: system-sized controls, semantic checkboxes, sheets,
   menus, concise labels, and visible keyboard focus.
-- Use translucent material only where it improves separation from key art.
-  Reduced-transparency mode replaces it with an opaque warm-dark surface.
 - Keep motion short and functional. Reduced-motion mode removes nonessential
   transitions and animation.
 

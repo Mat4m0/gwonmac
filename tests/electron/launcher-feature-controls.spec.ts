@@ -13,7 +13,7 @@ test("feature controls preserve preferences and validate native commands", async
     });
     const settings = await openFeatures(fixture);
     // The plain game holds every Feature switch, Switch Character included, until it is turned off.
-    await expect(settings.getByRole("switch", { name: "Play the plain game", exact: true })).toBeChecked();
+    await expect(settings.getByRole("switch", { name: "Use Features", exact: true })).not.toBeChecked();
     await expect(settings.getByRole("switch", { name: "Switch Character", exact: true })).toBeDisabled();
     await expect(settings.locator('[data-feature="cartography"]')).toHaveCount(1);
     await settings.evaluate(() => window.launcherNative.tools.setFeature({ tool: "character-switch", enabled: false }));
@@ -26,7 +26,7 @@ test("feature controls preserve preferences and validate native commands", async
     await expect(settings.locator(".feature-settings").getByText("⌘J", { exact: true })).toBeVisible();
     await settings.locator(".feature-page .back").click();
     await settings.evaluate(() => window.launcherNative.tools.setMasterEnabled(true));
-    await expect(settings.getByRole("switch", { name: "Play the plain game", exact: true })).not.toBeChecked();
+    await expect(settings.getByRole("switch", { name: "Use Features", exact: true })).toBeChecked();
     await expect(settings.getByRole("switch", { name: "Switch Character", exact: true })).toBeEnabled();
     const resign = settings.getByRole("switch", { name: "Resign", exact: true });
     await expect(resign).not.toBeChecked();
@@ -35,8 +35,8 @@ test("feature controls preserve preferences and validate native commands", async
     await settings.evaluate(() => window.launcherNative.tools.replaceShortcut({ action: "game.resign", binding: { key: "j", shift: true, option: false } }));
     await openFeaturePage(settings, "resign");
     await expect(settings.getByRole("button", { name: "Change Resign shortcut", exact: true }).locator("kbd")).toHaveText(["⇧", "⌘", "J"]);
-    await settings.getByRole("button", { name: "Turn off", exact: true }).click();
-    await expect(settings.getByRole("button", { name: "Turn on", exact: true })).toBeVisible();
+    await settings.locator(".feature-head").getByRole("switch").click();
+    await expect(settings.locator(".feature-head").getByRole("switch")).not.toBeChecked();
     await settings.screenshot({ path: test.info().outputPath("resign-page.png") });
     await settings.locator(".feature-page .back").click();
     await openFeaturePage(settings, "cartography");

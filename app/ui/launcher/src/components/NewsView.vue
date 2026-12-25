@@ -56,7 +56,7 @@ function dateLabel(item: LauncherNewsStory): string {
       <button class="quiet small news-back" @click="emit('update:article', null)"><ChevronLeft />All news</button>
       <header>
         <h1>{{ story.title }}</h1>
-        <p class="article-meta"><NewsSourceMark :source="story.source" /><span>{{ sourceLabel(story) }}</span><span aria-hidden="true">·</span><time :datetime="story.startsAt ?? story.publishedAt">{{ dateLabel(story) }}</time></p>
+        <p class="article-meta"><NewsSourceMark :source="story.source" /><span>{{ sourceLabel(story) }}</span><time :datetime="story.startsAt ?? story.publishedAt">{{ dateLabel(story) }}</time></p>
       </header>
       <MarkdownBody :blocks="story.body" @link="follow" />
       <footer v-if="inFeed">
@@ -74,13 +74,12 @@ function dateLabel(item: LauncherNewsStory): string {
 </template>
 
 <style scoped>
-.news-page > * { max-width: 920px; }
-.news-reader { max-width: 760px; }
+.news-page > .news-reader { max-width: 760px; }
 .news-back { margin: 0 0 20px -10px; }
 .news-back svg { width: 16px; height: 16px; }
 .news-reader header { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
-.news-reader h1 { margin: 0 0 12px; font-size: clamp(28px, 3.4vw, var(--fs-page)); line-height: 1.1; text-wrap: balance; }
-.article-meta { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+.news-reader h1 { margin: 0 0 12px; text-wrap: balance; }
+.article-meta { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--muted); font-size: var(--fs-sm); }
 .news-reader footer { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
 .news-reader footer svg { width: 15px; height: 15px; }
 </style>

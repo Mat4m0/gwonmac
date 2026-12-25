@@ -19,8 +19,8 @@ describe("launcher update settings", () => {
         openReleases: noOp,
       },
     });
-    expect(wrapper.text()).toContain("Automatically check for launcher updates");
-    expect(wrapper.text()).toContain("Guild Wars game files update separately");
+    expect(wrapper.text()).toContain("Check for GWonMac updates automatically");
+    expect(wrapper.text()).toContain("Guild Wars itself always updates when the launcher starts");
   });
 
   it("opens Releases instead of looping a manual Stable return through Check now", async () => {

@@ -1,4 +1,4 @@
-import type { AppUpdateState, CacheInfo, DownloadActivity } from "@shared/contracts";
+import type { CacheInfo, DownloadActivity } from "@shared/contracts";
 import type { LauncherProfileSummary, LauncherReadiness } from "@shared/launcher-contracts";
 
 export function profileStatus(profile: LauncherProfileSummary): string {
@@ -23,7 +23,7 @@ function profileFailure(failure: LauncherProfileSummary["failure"]): string {
 }
 
 export function launchLabel(profiles: readonly LauncherProfileSummary[], readiness: LauncherReadiness): string {
-  if (readiness.state === "repair-required") return "Open Game Files";
+  if (readiness.state === "repair-required") return "Repair game files";
   if (profiles.some((profile) => profile.state === "queued")) return "Cancel waiting";
   if (profiles.some((profile) => profile.state === "checking")) {
     return profiles.length === 1 ? "Checking game window…" : "Checking game windows…";
@@ -48,8 +48,8 @@ export function formatProgress(progress: DownloadActivity): string {
   const amount = progress.total > 0
     ? `${formatBytes(progress.received)} of ${formatBytes(progress.total)}`
     : formatBytes(progress.received);
-  const speed = progress.bytesPerSecond > 0 ? ` · ${formatBytes(progress.bytesPerSecond)}/s` : "";
-  const eta = progress.secondsRemaining === null ? "" : ` · ${formatDuration(progress.secondsRemaining)} left`;
+  const speed = progress.bytesPerSecond > 0 ? `, ${formatBytes(progress.bytesPerSecond)}/s` : "";
+  const eta = progress.secondsRemaining === null ? "" : `, ${formatDuration(progress.secondsRemaining)} left`;
   return `${amount}${speed}${eta}`;
 }
 
@@ -65,16 +65,4 @@ function formatDuration(seconds: number): string {
 export function cacheSummary(info: CacheInfo): string {
   if (info.totalBytes <= 0) return `${formatBytes(info.bytes)} verified`;
   return `${formatBytes(info.bytes)} of ${formatBytes(info.totalBytes)} verified`;
-}
-
-export function updateStatus(update: AppUpdateState): { title: string; detail: string } {
-  switch (update.phase) {
-    case "checking": return { title: "Checking for updates…", detail: `Installed version ${update.currentVersion}` };
-    case "up-to-date": return { title: "Guild Wars Reforged is up to date", detail: `Version ${update.currentVersion}` };
-    case "downloading": return { title: `Downloading version ${update.latestVersion}…`, detail: `Installed version ${update.currentVersion}` };
-    case "ready": return { title: `Version ${update.latestVersion} is ready`, detail: "Restart when you are finished playing." };
-    case "manual-stable-return": return { title: "Stable requires a manual download", detail: `Stable version ${update.stableVersion}` };
-    case "failed": return { title: "Could not check for updates", detail: "Try again when you are online." };
-    case "idle": return { title: "Application updates", detail: `Installed version ${update.currentVersion}` };
-  }
 }

@@ -25,10 +25,10 @@ const emit = defineEmits<{
       <button v-if="!simple" :class="{ active: route === 'help' }" :aria-current="route === 'help' ? 'page' : undefined" @click="emit('navigate', 'help')"><LifeBuoy />Help</button>
     </nav>
     <div class="title-actions">
-      <button class="support-pill" aria-label="Support gwonmac on Ko-fi" title="gwonmac is free and built in spare time" @click="emit('external', 'donate')"><Coffee />Support</button>
+      <button class="support-pill" aria-label="Support GWonMac on Ko-fi" title="GWonMac is free and built in spare time" @click="emit('external', 'donate')"><Coffee />Support</button>
       <button class="icon-button" aria-label="Open Discord" title="Discord" @click="emit('external', 'discord')"><DiscordIcon /></button>
       <button class="icon-button" aria-label="Open GitHub" title="GitHub" @click="emit('external', 'github')"><Github /></button>
-      <button class="icon-button" aria-label="Settings" @click="emit('settings')"><Settings /></button>
+      <button class="icon-button" :class="{ active: route === 'settings' }" :aria-current="route === 'settings' ? 'page' : undefined" aria-label="Settings" title="Settings" @click="emit('settings')"><Settings /></button>
     </div>
   </header>
 </template>

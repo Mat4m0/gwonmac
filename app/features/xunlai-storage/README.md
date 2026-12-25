@@ -7,7 +7,7 @@ Xunlai Storage opens your storage window without a walk to the chest. It is the 
 With storage open, [Quick Item Move]($docs.quick-item-move) moves whole stacks with one click.
 
 ### Details
-- **Turn on:** :setting[Xunlai Storage]{to="features/tool:xunlai-storage"}, off while you play the :setting[plain game]{to="features/gwonmacTools"}. It is off by default.
+- **Turn on:** :setting[Xunlai Storage]{to="features/tool:xunlai-storage"}, needs :setting[Use Features]{to="features/gwonmacTools"}. It is off by default.
 - **Open:** <kbd>⌘</kbd> <kbd>S</kbd>, **View → Open Xunlai Storage**, the chat command `/chest` or `/xunlai`, or search `storage` in the Hub. You can change the key on its Feature page.
 
 > If your character cannot reach storage where you stand, nothing opens and no error appears.

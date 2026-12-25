@@ -8,7 +8,7 @@ Skill Key Labels draws your own key names on the eight skill slots. Use it when 
 It changes only what is drawn. It does not change any Guild Wars key. A slot you leave unset keeps its number. **Use default** clears a slot.
 
 ### Details
-- **Turn on:** :setting[Skill Key Labels]{to="features/tool:skill-key-labels"}, off while you play the :setting[plain game]{to="features/gwonmacTools"}.
+- **Turn on:** :setting[Skill Key Labels]{to="features/tool:skill-key-labels"}, needs :setting[Use Features]{to="features/gwonmacTools"}.
 - **Open:** always visible once on. Set the labels on its Feature page in the launcher.
 
 > It works in PvE only.

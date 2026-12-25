@@ -48,7 +48,7 @@ const status = computed(() => {
 
 <template>
   <h1>Game files</h1>
-  <p>Game files and required Guild Wars updates are shared by every account and managed automatically.</p>
+  <p>Every account shares one copy. The launcher keeps it up to date.</p>
   <div class="setting-group">
     <div class="setting-row">
       <span>
@@ -57,7 +57,7 @@ const status = computed(() => {
         <small v-else-if="info">{{ cacheSummary(info) }}</small>
         <small v-else>File details are unavailable.</small>
       </span>
-      <span :class="{ good: readiness.state !== 'repair-required' }">{{ status }}</span>
+      <span>{{ status }}</span>
     </div>
 
     <div v-if="readiness.state === 'preparing'" class="download-card">
@@ -68,7 +68,7 @@ const status = computed(() => {
     <div v-else-if="background" class="download-card">
       <div>
         <strong>Complete game download</strong>
-        <span v-if="background.status === 'running'">{{ backgroundProgress?.text }} · You can play now.</span>
+        <span v-if="background.status === 'running'">{{ backgroundProgress?.text }}. You can play now.</span>
         <span v-else-if="background.status === 'paused'">Download paused. You can still play.</span>
         <span v-else-if="background.status === 'failed'">{{ backgroundDownloadFailure(background.errorCode) }}</span>
         <span v-else-if="background.status === 'complete'">All game files are available offline.</span>
@@ -92,8 +92,8 @@ const status = computed(() => {
 
     <details>
       <summary>Advanced</summary>
-      <button class="danger-button small" @click="reset"><RotateCcw />Reset and redownload game files</button>
-      <p>This removes only downloaded Guild Wars client data after restart. Accounts, saved logins, application settings, Features, shortcuts, builds, templates, screenshots, chat logs, and window positions are kept.</p>
+      <button class="danger-button small" @click="reset"><RotateCcw />Reset and redownload…</button>
+      <p>Deletes the downloaded game files and downloads them again. Accounts, saved logins, settings, builds, templates, screenshots and chat logs are kept.</p>
     </details>
   </div>
 </template>

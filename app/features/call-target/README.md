@@ -5,7 +5,7 @@ Call target calls the selected target without attacking it. It sends the Guild W
 2. Press <kbd>⌘</kbd> <kbd>G</kbd> while the game has keyboard focus.
 
 ### Details
-- **Turn on:** :setting[Call Target]{to="features/tool:call-target"}, off while you play the :setting[plain game]{to="features/gwonmacTools"}. It is off by default.
+- **Turn on:** :setting[Call Target]{to="features/tool:call-target"}, needs :setting[Use Features]{to="features/gwonmacTools"}. It is off by default.
 - **Open:** <kbd>⌘</kbd> <kbd>G</kbd>. You can change or clear the key on its Feature page. It has no Hub row and no menu item.
 - **Limits:** it does nothing while you type in chat.
 

@@ -122,7 +122,7 @@ const actionError = ref("");
 const transferNote = ref("");
 const PASTE_REFUSALS: Readonly<Record<LauncherSettingsPasteRefusal, string>> = {
   "not-settings": "The clipboard does not hold copied settings. Choose Copy settings on the other Mac first.",
-  "other-version": "These settings come from a version of gwonmac that this one cannot read. Update both Macs, then copy again.",
+  "other-version": "These settings come from a version of GWonMac that this one cannot read. Update both Macs, then copy again.",
   damaged: "The copied settings are incomplete or damaged. Copy them again.",
 };
 /** Copy settings and Paste settings say what happened in their own line; a failure uses the page's alert. */
@@ -327,7 +327,7 @@ onBeforeUnmount(() => {
             <p v-if="results.length" class="section-intro" role="status">{{ results.length === 1 ? "1 setting" : `${results.length} settings` }} for “{{ query }}”. Choose one to go to it.</p>
             <p v-else class="section-intro" role="status">No setting matches. Try a word like memory, keys, chat or compass.</p>
             <ul v-if="results.length" class="settings-results">
-              <li v-for="entry in results" :key="entry.id"><button @click="openResult(entry.id)"><span><strong>{{ entry.label }}</strong><small v-if="entry.detail">{{ entry.detail }}</small></span><small>{{ inLauncher(entry.section) ? `${settingPlace(entry)} · in the launcher` : settingPlace(entry) }}</small></button></li>
+              <li v-for="entry in results" :key="entry.id"><button @click="openResult(entry.id)"><span><strong>{{ entry.label }}</strong><small v-if="entry.detail">{{ entry.detail }}</small></span><small>{{ inLauncher(entry.section) ? `${settingPlace(entry)} (in the launcher)` : settingPlace(entry) }}</small></button></li>
             </ul>
           </template>
           <fieldset v-else :key="`${section}:${status.version.value}`" class="settings-fields" :disabled="locked" :aria-busy="status.state.value === 'saving'" @change.capture="status.identify" @click.capture="status.identify">

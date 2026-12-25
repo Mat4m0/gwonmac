@@ -8,7 +8,7 @@ Reminders print a line in your own chat, starting with `[gwonmac]`, a minute bef
 You can add :setting[Play a sound]{to="features/reminderSound"}: one short chime, even when several reminders arrive together. With no item or no time chosen, nothing appears.
 
 ### Details
-- **Turn on:** :setting[Reminders]{to="features/tool:reminders"}, off while you play the :setting[plain game]{to="features/gwonmacTools"}. It is off by default.
+- **Turn on:** :setting[Reminders]{to="features/tool:reminders"}, needs :setting[Use Features]{to="features/gwonmacTools"}. It is off by default.
 - **Limits:** PvE only. Using a con again starts its reminders over. If the effect ends early, for example when you die, enter an outpost or change character, there is no “has run out” line.
 
 > Con and pcon times are exact. Alcohol is an estimate, so its lines say “about”.

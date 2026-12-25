@@ -16,7 +16,7 @@ Search a friend’s alias or character name to see where they are. **Travel to o
 Search `guild hall` or `gh` to go to your Guild Hall. In the hall, the same row reads **Leave Guild Hall** and returns you to the outpost you came from. Travel shows **No Guild Hall** when your character has none.
 
 ### Details
-- **Turn on:** :setting[Travel]{to="features/tool:quick-travel"}, off while you play the :setting[plain game]{to="features/gwonmacTools"}. Progress, below, follows this switch.
+- **Turn on:** :setting[Travel]{to="features/tool:quick-travel"}, needs :setting[Use Features]{to="features/gwonmacTools"}. Progress, below, follows this switch.
 - **Open:** <kbd>⌘</kbd> <kbd>T</kbd>, **View → Travel**, the chat command `/tp`, or search for a place name in the Hub. You can change the shortcut on its Feature page.
 - **Limits:** PvE only. A trip that the game delays, for one of its own prompts or a party countdown, is not reported as a failure: Travel says that the trip has not started yet and follows it when it does.
 

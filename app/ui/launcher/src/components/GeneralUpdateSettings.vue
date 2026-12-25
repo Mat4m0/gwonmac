@@ -29,10 +29,10 @@ function performAction(): Promise<void> {
   <div class="setting-group">
     <div class="setting-row" data-setting="autoCheckUpdates">
       <span>
-        <strong>Automatically check for launcher updates</strong>
-        <small id="setting-autoCheckUpdates-help">Checks for Guild Wars Reforged app updates. Guild Wars game files update separately.</small>
+        <strong>Check for GWonMac updates automatically</strong>
+        <small id="setting-autoCheckUpdates-help">Guild Wars itself always updates when the launcher starts.</small>
       </span>
-      <FeatureSwitch :checked="settings.autoCheckUpdates" label="Automatically check for launcher updates" describedby="setting-autoCheckUpdates-help" @change="save({ autoCheckUpdates: $event })" />
+      <FeatureSwitch :checked="settings.autoCheckUpdates" label="Check for GWonMac updates automatically" describedby="setting-autoCheckUpdates-help" @change="save({ autoCheckUpdates: $event })" />
     </div>
     <div class="setting-row">
       <span><strong>{{ presentation.title }}</strong><small>{{ presentation.detail }}</small></span>

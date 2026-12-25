@@ -64,7 +64,7 @@ const VIEWS: Record<KeyboardView, { query?: string; open(page: Page): Promise<vo
     await page.locator('.hub-search input').fill('team gom afk'); await page.keyboard.press('ArrowRight');
     await page.locator('#hub details summary').first().click();
   } },
-  'settings-body': { open: async page => { await openSettings(page); await page.getByRole('switch', { name: 'Play the plain game' }).focus(); } },
+  'settings-body': { open: async page => { await openSettings(page); await page.getByRole('switch', { name: 'Use Features' }).focus(); } },
 };
 
 const observe = (page: Page) => page.evaluate(() => {

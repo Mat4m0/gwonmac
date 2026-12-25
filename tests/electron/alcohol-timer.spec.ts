@@ -129,7 +129,7 @@ test("launcher enables the timer and exposes adjust and reset", async () => {
     await page.evaluate(async () => { await window.launcherNative.experience.completeSetup({ enableTools: false }); });
     const settings = await openFeatures(fixture, "alcoholTimer");
     await settings.evaluate(() => window.launcherNative.tools.setMasterEnabled(true));
-    await settings.locator(".feature-head").getByRole("button", { name: "Turn on", exact: true }).click();
+    await settings.locator(".feature-head").getByRole("switch").click();
     await expect.poll(async () => (await page.evaluate(() => window.launcherNative.state.get())).tools.features["alcohol-timer"].enabled).toBe(true);
     await settings.getByRole("button", { name: "Show to place", exact: true }).click();
     await expect.poll(async () => (await page.evaluate(() => window.launcherNative.state.get())).settings.alcoholTimerPosition.locked).toBe(false);

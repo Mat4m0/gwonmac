@@ -13,6 +13,6 @@ const color = defineModel<string>("color", { required: true });
 </script>
 
 <template>
-  <fieldset class="icon-options"><legend>Icon</legend><button v-for="each in LAUNCHER_PROFILE_ICONS" :key="each" type="button" :aria-label="each" :aria-pressed="icon === each" :class="{ selected: icon === each }" @click="icon = each"><component :is="PROFILE_ICONS[each]" /></button></fieldset>
+  <fieldset class="icon-options"><legend>Icon</legend><button v-for="each in LAUNCHER_PROFILE_ICONS" :key="each" type="button" :aria-label="each" :title="each" :aria-pressed="icon === each" :class="{ selected: icon === each }" @click="icon = each"><component :is="PROFILE_ICONS[each]" /></button></fieldset>
   <fieldset class="color-options"><legend>Color</legend><button v-for="each in LAUNCHER_PROFILE_COLORS" :key="each" type="button" :aria-label="`Use ${each}`" :aria-pressed="color === each" :class="{ selected: color === each }" :style="{ background: each }" @click="color = each" /><ColorControl label="Custom account color" :value="color" @change="color = $event" /></fieldset>
 </template>

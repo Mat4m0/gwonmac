@@ -13,10 +13,10 @@ defineProps<{ content: LauncherSnapshot["preferences"]["content"]; save: (conten
 <template>
   <h1>Home screen</h1>
   <div class="setting-group">
-    <div class="setting-row" data-setting="content.simple"><span><strong>Simple launcher</strong><small id="home-simple-help">Open on Accounts and hide Home, News and Help. The launcher is then only for accounts and settings.</small></span><FeatureSwitch :checked="content.simple === true" label="Simple launcher" describedby="home-simple-help" @change="save({ simple: $event })" /></div>
+    <div class="setting-row" data-setting="content.simple"><span><strong>Simple launcher</strong><small id="home-simple-help">Show only Accounts and Settings. Features move into Settings; Home, News and Help are hidden.</small></span><FeatureSwitch :checked="content.simple === true" label="Simple launcher" describedby="home-simple-help" @change="save({ simple: $event })" /></div>
   </div>
   <template v-if="!content.simple">
-  <p class="section-intro">Choose what the launcher's Home shows.</p>
+  <h2 class="settings-subheading">On Home</h2>
   <div class="setting-group">
     <div class="setting-row" data-setting="content.news"><span><strong>News</strong><small id="home-news-help">Game, event, and GWonMac updates.</small></span><FeatureSwitch :checked="content.news" label="News" describedby="home-news-help" @change="save({ news: $event })" /></div>
     <div class="setting-row" data-setting="content.dailies"><span><strong>Dailies</strong><small id="home-dailies-help">Daily activities and the weekly schedule.</small></span><FeatureSwitch :checked="content.dailies" label="Dailies" describedby="home-dailies-help" @change="save({ dailies: $event })" /></div>

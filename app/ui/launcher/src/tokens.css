@@ -17,7 +17,6 @@
   --surface-selected: #2a2824;
   --surface: rgba(23, 21, 18, .92);
   --surface-row: rgba(23, 21, 18, .6);
-  --chrome: rgba(10, 10, 8, .88);
   --control: rgba(255, 255, 255, .065);
   --surface-hover: rgba(240, 224, 197, .075);
   --line: rgba(240, 224, 197, .14);
@@ -32,10 +31,11 @@
   --gold-tint: rgba(232, 183, 92, .08);
   --gold-tint-strong: rgba(232, 183, 92, .14);
   --gold-line: rgba(232, 183, 92, .26);
-  --gold-gradient: linear-gradient(#f7d58d, #d7973a);
+  --primary-fill: var(--gold);
+  --primary-shadow: none;
   --on-gold: #211608;
   --focus: #f1c875;
-  --scrollbar: rgba(232, 183, 92, .52);
+  --scrollbar: rgba(240, 224, 197, .26);
   /* Status. Colour never carries status alone; text and icons do too. */
   --success: #a8d36d;
   --success-tint: rgba(168, 211, 109, .1);
@@ -45,11 +45,9 @@
   --danger-text: #f5b7ab;
   --danger-tint: rgba(230, 93, 69, .13);
   /* Key art and depth. */
-  --glow: rgba(111, 65, 30, .16);
   --art-shade: rgba(5, 5, 4, .15);
   --scrim: rgba(0, 0, 0, .56);
   --shadow-pop: 0 18px 56px rgba(0, 0, 0, .5);
-  --inset-highlight: inset 0 1px rgba(255, 255, 255, .7);
   /* Roles only the Settings page draws, with no token above for the same job. */
   --selection-text: #17120b;
   --nav-active-text: #f4d394;
@@ -57,46 +55,22 @@
   --switch-track: rgba(255, 255, 255, .18);
   --switch-knob-shadow: 0 1px 2px rgba(0, 0, 0, .4);
   --pack-accent: #d99b42;
-  /* The Features tab: each feature kind's ink, the deep tint behind its icon, and the glow of its
-     card picture. A kind keeps its colours in both groupings. */
-  --kind-maps: #8fd1c2;
-  --kind-maps-tint: #17332e;
-  --kind-maps-glow: rgba(143, 209, 194, .22);
-  --kind-combat: #f0a08c;
-  --kind-combat-tint: #3a1c17;
-  --kind-combat-glow: rgba(240, 160, 140, .2);
-  --kind-party: #b9a7f0;
-  --kind-party-tint: #2a2140;
-  --kind-party-glow: rgba(185, 167, 240, .2);
-  --kind-chat: #93bdf2;
-  --kind-chat-tint: #172a45;
-  --kind-chat-glow: rgba(147, 189, 242, .2);
-  --kind-items: #e8c27a;
-  --kind-items-tint: #382a12;
-  --kind-items-glow: rgba(232, 194, 122, .2);
-  --kind-helpers: #bcd68c;
-  --kind-helpers-tint: #26301a;
-  --kind-helpers-glow: rgba(188, 214, 140, .2);
-  --picture-floor: #0d0c0a;
-  --badge-ground: rgba(10, 10, 8, .78);
+  /* Every page's content is this wide at most; Settings has its sidebar instead. */
+  --page-width: 1080px;
   /* Shape and type scales. */
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --radius-pill: 999px;
-  --fs-2xs: 11px;
   --fs-xs: 12px;
   --fs-sm: 13px;
   --fs-md: 14px;
   --fs-body: 16px;
   --fs-lg: 18px;
   --fs-xl: 22px;
-  --fs-page: 36px;
+  --fs-page: 28px;
   --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --font-display: "GW Display", Georgia, serif;
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root[data-launcher], .settings-view { --chrome: var(--sunken); }
 }
 @media (prefers-contrast: more) {
   :root[data-launcher], .settings-view { --line: rgba(255, 255, 255, .35); --muted: #d4cec5; }

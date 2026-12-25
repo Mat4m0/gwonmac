@@ -69,7 +69,7 @@ describe("launcher chrome", () => {
       props: { snapshot: repair, selected: repair.profiles.map((profile) => profile.id), busy: false },
     });
     expect(wrapper.get<HTMLButtonElement>(".launch").element.disabled).toBe(false);
-    expect(wrapper.get(".launch").text()).toContain("Open Game Files");
+    expect(wrapper.get(".launch").text()).toContain("Repair game files");
   });
 
   it("does not offer another launch while the selected account is starting", () => {

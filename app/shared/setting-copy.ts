@@ -42,7 +42,7 @@ export const GAME_SETTINGS = {
 const RENDER_SCALE_LABELS: Readonly<Record<RenderScale, string>> = {
   1: "Standard · 1×",
   1.5: "High · 1.5×",
-  2: "Very high · 2×",
+  2: "Very high (2×)",
 };
 
 const PICTURE_SHAPE_LABELS: Readonly<Record<PictureShape, string>> = {

@@ -43,7 +43,7 @@ export type FeatureOffReason =
   | "not-in-release"
   /**
    * The player plays the plain game (`gwonmacTools` off): every Feature is off and its own
-   * switch waits as stored. Player text: "Off while you play the plain game."
+   * switch waits as stored. Player text: "Features are turned off."
    */
   | "plain-game"
   /** Another feature this one builds on is switched off (`feature` names it). */

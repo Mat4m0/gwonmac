@@ -26,10 +26,10 @@ function shortDate(value: string): string { return new Date(value).toLocaleDateS
 
 <template>
   <div v-if="heading" class="news-panel-head">
-    <div><h2>Latest news</h2><span v-if="news.status === 'offline'" class="offline-note">Saved news · offline</span></div>
+    <div><h2>Latest news</h2><span v-if="news.status === 'offline'" class="offline-note">Offline, showing saved news</span></div>
     <button class="quiet small" @click="emit('settings')"><SlidersHorizontal />Customize</button>
   </div>
-  <p v-if="!heading && news.status === 'offline'" class="offline-note page-offline-note">Saved news · offline</p>
+  <p v-if="!heading && news.status === 'offline'" class="offline-note page-offline-note">Offline, showing saved news</p>
   <div class="news-filters" role="group" aria-label="Filter news">
     <button v-for="item in filters" :key="item.id" class="pill" :aria-pressed="filter === item.id" @click="filter = item.id">{{ item.label }}</button>
   </div>
@@ -49,21 +49,21 @@ function shortDate(value: string): string { return new Date(value).toLocaleDateS
 </template>
 
 <style scoped>
-.news-panel-head { position: sticky; top: -28px; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; background: linear-gradient(var(--sunken) 82%, transparent); }
+.news-panel-head { display: flex; align-items: center; justify-content: space-between; margin-right: -12px; padding-bottom: 10px; }
 .news-panel-head h2 { margin: 0; font-size: 20px; }
 .news-panel-head > div { display: flex; align-items: baseline; gap: 10px; }
-.offline-note { color: var(--muted); font-size: var(--fs-2xs); }
+.offline-note { color: var(--muted); font-size: var(--fs-xs); }
 .page-offline-note { margin: 0 0 10px; }
 .news-filters { display: flex; gap: 5px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
 .news-feed-list { display: grid; }
 .news-row { position: relative; display: grid; grid-template-columns: 118px minmax(0, 1fr) auto; gap: 14px; width: 100%; padding: 18px 3px; color: inherit; text-align: left; background: transparent; border-bottom: 1px solid var(--line); }
-.news-row:hover, .news-row:focus-visible { background: linear-gradient(90deg, var(--gold-tint), transparent); }
+.news-row:hover, .news-row:focus-visible { background: var(--surface-hover); }
 .story-source { align-self: start; display: flex; align-items: flex-start; gap: 8px; color: var(--text-soft); font-size: var(--fs-xs); font-weight: 600; line-height: 20px; }
-.story-source small { display: flex; margin-top: 2px; padding: 0 7px; font-size: var(--fs-2xs); line-height: 18px; }
+.story-source small { display: flex; margin-top: 2px; padding: 0 7px; font-size: var(--fs-xs); line-height: 18px; }
 .story-copy { display: grid; gap: 5px; min-width: 0; }
 .story-copy strong { color: var(--text); font-size: var(--fs-md); line-height: 1.25; }
 .story-copy > span { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: var(--fs-xs); line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.news-row time { padding-right: 30px; color: var(--muted); font-size: var(--fs-2xs); white-space: nowrap; }
+.news-row time { padding-right: 30px; color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; }
 .row-action { position: absolute; right: 4px; top: 18px; width: 15px; height: 15px; color: var(--muted); }
 .news-row:hover .row-action { color: var(--gold-text); }
 .news-status { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 180px; color: var(--muted); }

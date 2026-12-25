@@ -38,10 +38,10 @@ account profile, and each profile opens in its own game window.
 
 Required template compatibility, Core cursor support, and the sound decode
 memory repair run when their exact client proofs permit them. New players start in the
-**plain game**: no Feature runs. Turning off **Play the plain game** loads the
-Features, and every Feature has its own switch. Turning the plain game on stops
+**plain game**: no Feature runs. Turning on **Use Features** loads the
+Features, and every Feature has its own switch. Turning it off stops
 every Feature, Character Switch included, without changing a switch or deleting
-saved data, so turning it off brings each back as it was. A plain-game launch is
+saved data, so turning it on brings each back as it was. A plain-game launch is
 a Core launch and loads no optional Feature code; Character Switch's code sits in
 the Core companion and stays idle. Settings offers a restart to unload Features
 completely.

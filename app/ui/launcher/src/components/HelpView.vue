@@ -4,7 +4,7 @@
  * ArenaNet's official client, and where to report a problem (./FeedbackForm.vue).
  */
 import { computed, nextTick, ref } from "vue";
-import { ExternalLink, Github, Info, Smartphone } from "lucide-vue-next";
+import { ExternalLink, Github, Info } from "lucide-vue-next";
 import type { LauncherExternalLink, LauncherFeedback } from "@shared/launcher-contracts";
 import type { MarkdownBlock, MarkdownInline as Inline } from "@shared/launcher-markdown";
 import type { SettingsTarget } from "@shared/settings-catalogue";
@@ -94,13 +94,12 @@ const issueIntro = computed(() => {
         <template v-else-if="active === 'report'">
           <div class="page-head"><div><h1>Report a problem</h1><p>Ask on Discord, open a GitHub issue, or send us a message below.</p></div></div>
           <section class="issue-help" aria-labelledby="issue-help-title">
-            <span class="issue-help-icon"><Smartphone /></span>
             <div>
               <h2 id="issue-help-title">Check whether the problem also happens on your phone</h2>
               <ol>
                 <li>Repeat the same action in ArenaNet’s official Guild Wars Reforged phone app, if possible.</li>
                 <li>Write down the map, action, and whether the game crashed.</li>
-                <li>If it also happens on your phone, report it to ArenaNet. If it happens only on Mac, report it to gwonmac.</li>
+                <li>If it also happens on your phone, report it to ArenaNet. If it happens only on Mac, report it to us.</li>
               </ol>
               <div class="issue-help-actions">
                 <button class="secondary" @click="emit('external', 'discord')"><DiscordIcon />Ask on Discord</button>

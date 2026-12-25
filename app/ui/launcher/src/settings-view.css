@@ -31,7 +31,7 @@
 :where(.settings-view) ::-webkit-scrollbar-thumb { border: 2px solid var(--sunken); border-radius: 99px; background: var(--scrollbar); }
 :where(.settings-view) ::selection { color: var(--selection-text); background: var(--gold); }
 :where(.settings-view) svg { width: 20px; height: 20px; stroke-width: 1.8; }
-:where(.settings-view) h1 { margin: 10px 0 12px; font: 48px/1.03 var(--font-display); letter-spacing: -.02em; }
+:where(.settings-view) h1 { margin: 0 0 6px; font: var(--fs-page)/1.15 var(--font-display); letter-spacing: -.01em; }
 :where(.settings-view) h2 { margin: .83em 0; font-size: 1.5em; font-weight: 700; }
 :where(.settings-view) h3 { margin: 1em 0; font-size: 1.17em; font-weight: 700; }
 :where(.settings-view) p { margin: 1em 0; color: var(--muted); line-height: 1.5; }
@@ -79,15 +79,15 @@
 
 /* The content column and the status line under it. */
 .settings-view .settings-main { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-.settings-view .settings-content { position: relative; min-width: 0; min-height: 0; overflow: auto; padding: 26px 32px 32px; scroll-padding-block: 100px 24px; }
+.settings-view .settings-content { position: relative; min-width: 0; min-height: 0; overflow: auto; padding: 28px 32px 32px; scroll-padding-block: 100px 24px; }
 .settings-view .settings-fields { min-width: 0; max-width: 840px; margin: 0; padding: 0; border: 0; }
-.settings-view .settings-content h1, .settings-view .settings-fields h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.2; }
+.settings-view .settings-content h1, .settings-view .settings-fields h1 { margin: 0 0 6px; }
 .settings-view .section-intro, .settings-view .settings-fields > p { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
 .settings-view .settings-fields > p { max-width: 70ch; }
 .settings-view .settings-heading-row { max-width: 760px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .settings-view .settings-heading-row h1 { margin-top: 0; }
 .settings-view .settings-heading-row p { max-width: 560px; }
-.settings-view .settings-heading-row .primary { flex: 0 0 auto; margin-top: 8px; }
+.settings-view .settings-heading-row .secondary { flex: 0 0 auto; margin-top: 8px; }
 .settings-view .settings-heading-row svg { width: 18px; }
 .settings-view .settings-subheading, .settings-view .appearance-heading { margin: 28px 0 8px; font-family: inherit; font-size: 15px; font-weight: 600; }
 /* The status line's look is SaveStatus.vue's; the page places it. */
@@ -124,7 +124,7 @@
 .settings-view .download-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; border-bottom: 1px solid var(--line); }
 .settings-view .download-card > div { display: grid; gap: 5px; }
 .settings-view .download-card span { color: var(--muted); font-size: 14px; }
-.settings-view .download-card progress { grid-column: 1 / -1; width: 100%; height: 9px; accent-color: var(--gold); }
+.settings-view .download-card progress { grid-column: 1 / -1; width: 100%; }
 .settings-view .recovery-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; border-bottom: 1px solid var(--line); }
 .settings-view .recovery-card > div { display: grid; gap: 5px; }
 .settings-view .recovery-card span { color: var(--muted); font-size: 14px; }
@@ -139,7 +139,7 @@
 .settings-view .texture-pack-note { max-width: 760px; padding: 0; color: var(--muted); font-size: 13px; }
 .settings-view .texture-pack-list { max-width: 760px; display: grid; gap: 0; margin: 18px 0 0; padding: 0; border: 0; }
 .settings-view .texture-pack-card { min-height: 64px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 12px; border-bottom: 1px solid var(--line); cursor: default; }
-.settings-view .texture-pack-card.selected { background: var(--surface-selected); box-shadow: none; }
+.settings-view .texture-pack-card.selected { border-radius: var(--radius-md); background: var(--gold-tint); }
 .settings-view .texture-pack-card.unavailable { opacity: .7; }
 /* The launcher's own ring; in the Hub a card takes the Hub frame's focus style instead. */
 :root[data-launcher] .settings-view .texture-pack-card:focus-visible { outline: 2px solid var(--pack-accent); outline-offset: 2px; }
@@ -150,7 +150,6 @@
 .settings-view .texture-pack-card .icon-button { opacity: .75; }
 .settings-view .texture-pack-card .icon-button:hover { opacity: 1; }
 .settings-view .texture-pack-card .icon-button svg { width: 18px; }
-.settings-view .pack-ready { color: var(--success); font-size: 13px; }
 .settings-view .pack-warning { color: var(--gold); font-size: 13px; }
 .settings-view .texture-pack-status { max-width: 736px; margin-inline: 0; }
 .settings-view .texture-pack-help { max-width: 730px; margin-top: 20px; color: var(--muted); font-size: 13px; }
@@ -165,6 +164,7 @@
 .settings-view .settings-results button:hover, .settings-view .settings-results button:focus-visible { background: var(--surface-hover); }
 .settings-view .settings-results button > span { display: grid; gap: 3px; min-width: 0; }
 .settings-view .settings-results small { color: var(--muted); font-size: 13px; }
+.settings-view .settings-results button > small { flex: none; }
 /* A gold bar and wash just outside the row, so the row's own text does not move. */
 .settings-view .setting-focus, .features-page .setting-focus { position: relative; }
 .settings-view .setting-focus::before, .features-page .setting-focus::before { content: ""; position: absolute; inset: 0 -10px 0 -14px; border-radius: 6px; background: var(--gold-tint); pointer-events: none; }

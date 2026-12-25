@@ -135,7 +135,7 @@ describe("Settings page", () => {
     await flushPromises();
     await wrapper.get('[data-setting="autoCheckUpdates"] input').setValue(false);
     await flushPromises();
-    expect(wrapper.get('.settings-status [role="alert"]').text()).toBe("Automatically check for launcher updates could not be saved.");
+    expect(wrapper.get('.settings-status [role="alert"]').text()).toBe("Check for GWonMac updates automatically could not be saved.");
     expect(wrapper.get('.settings-status [role="status"]').text()).toBe("");
     expect(document.activeElement).toBe(wrapper.findAll(".save-actions button")[0]!.element);
     expect(wrapper.get(".settings-fields").attributes("disabled")).toBeDefined();
@@ -183,27 +183,27 @@ describe("Settings page", () => {
     expect(update).toHaveBeenCalledWith({ chatFilterAllyDrops: false });
   });
 
-  it("plays the plain game with every Feature switch held, and turning it off loads Features", async () => {
+  it("holds every Feature switch while Features are off, and turning them on loads Features", async () => {
     const setMasterEnabled = vi.fn(async () => undefined);
     const wrapper = mountView({ tools: { setMasterEnabled } }, { snapshot: simple(fixtureSnapshot), target: { section: "features" } });
     await flushPromises();
-    const plain = wrapper.get<HTMLInputElement>('[data-setting="gwonmacTools"] input');
-    expect(plain.element.checked).toBe(true);
-    await plain.setValue(false);
+    const use = wrapper.get<HTMLInputElement>('[data-setting="gwonmacTools"] input');
+    expect(use.element.checked).toBe(false);
+    await use.setValue(true);
     await flushPromises();
     expect(setMasterEnabled).toHaveBeenCalledWith(true);
     // Character Switch is a Feature: the plain game holds its switch like every other one.
     await wrapper.setProps({ target: { section: "features", feature: "characterSwitch" } });
     await flushPromises();
-    expect(wrapper.get<HTMLButtonElement>('[data-setting="tool:character-switch"]').element.disabled).toBe(true);
+    expect(wrapper.get<HTMLInputElement>('[data-setting="tool:character-switch"] input').element.getAttribute("aria-disabled")).toBe("true");
 
     const features = mountView({ tools: { setMasterEnabled } }, { snapshot: simple(allToolsOn), target: { section: "features", feature: "characterSwitch" } });
     await flushPromises();
-    expect(features.get<HTMLButtonElement>('[data-setting="tool:character-switch"]').element.disabled).toBe(false);
+    expect(features.get<HTMLInputElement>('[data-setting="tool:character-switch"] input').element.getAttribute("aria-disabled")).not.toBe("true");
     await features.setProps({ target: { section: "features" } });
     await flushPromises();
-    expect(features.get<HTMLInputElement>('[data-setting="gwonmacTools"] input').element.checked).toBe(false);
-    await features.get<HTMLInputElement>('[data-setting="gwonmacTools"] input').setValue(true);
+    expect(features.get<HTMLInputElement>('[data-setting="gwonmacTools"] input').element.checked).toBe(true);
+    await features.get<HTMLInputElement>('[data-setting="gwonmacTools"] input').setValue(false);
     await flushPromises();
     expect(setMasterEnabled).toHaveBeenLastCalledWith(false);
   });

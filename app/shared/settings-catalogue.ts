@@ -122,7 +122,7 @@ const ENTRIES: readonly SettingEntry[] = [
   { id: "uiPanelOpacity", section: "appearance", label: "Panel opacity", keywords: "transparency" },
   ...SWITCH_FEATURES.flatMap((feature) => optionEntries(feature, "appearance")),
 
-  { id: "hub", section: "game", label: "Hub", detail: "Search everything in game. Always on, also in the plain game.", keywords: `search command palette ${KEYS}` },
+  { id: "hub", section: "game", label: "Hub", detail: "Search everything in game. Always on, also without Features.", keywords: `search command palette ${KEYS}` },
   game("renderScale"),
   game("pictureShape"),
   game("autoRelogAfterReload"),
@@ -132,7 +132,7 @@ const ENTRIES: readonly SettingEntry[] = [
   game("hubCalculators"),
   game("showDiagnostics"),
 
-  { id: "autoCheckUpdates", section: "updates", label: "Automatically check for launcher updates", keywords: "automatic update" },
+  { id: "autoCheckUpdates", section: "updates", label: "Check for GWonMac updates automatically", keywords: "automatic update launcher" },
 
   { id: "content.simple", section: "home", label: "Simple launcher", keywords: "minimal accounts only hide home news help start page" },
   { id: "content.news", section: "home", label: "News", keywords: "home news" },

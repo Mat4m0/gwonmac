@@ -30,55 +30,55 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 ::-webkit-scrollbar-track { background: var(--control); }
 ::-webkit-scrollbar-thumb { border: 2px solid var(--sunken); border-radius: var(--radius-pill); background: var(--scrollbar); }
 svg { width: 20px; height: 20px; stroke-width: 1.8; }
-h1 { margin: 10px 0 12px; font: 48px/1.03 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }
+h1 { margin: 0 0 12px; font: var(--fs-page)/1.15 var(--font-display); letter-spacing: -.01em; text-wrap: balance; }
 h2, h3 { text-wrap: balance; }
 p { color: var(--muted); line-height: 1.5; }
 
-/* Small status and category labels. */
-
-/* Shell: title bar, page, launch bar. */
-.app-shell { width: 100%; min-width: 0; height: 100%; display: grid; grid-template-rows: 78px minmax(0, 1fr) auto; overflow: hidden; background: radial-gradient(circle at 85% 0%, var(--glow), transparent 35%), var(--bg); }
-.titlebar { -webkit-app-region: drag; display: grid; grid-template-columns: minmax(220px, 1fr) auto minmax(220px, 1fr); align-items: center; gap: 24px; padding: 16px 30px 12px; border-bottom: 1px solid var(--line); background: var(--chrome); backdrop-filter: blur(22px); }
+/* Shell: title bar, page, launch bar. Every page keeps the same bars at the same size. */
+.app-shell { width: 100%; min-width: 0; height: 100%; display: grid; grid-template-rows: 60px minmax(0, 1fr) auto; overflow: hidden; background: var(--bg); }
+.titlebar { -webkit-app-region: drag; display: grid; grid-template-columns: minmax(220px, 1fr) auto minmax(220px, 1fr); align-items: center; gap: 24px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--sunken); }
 /* margin-left keeps the window's close, minimise and zoom buttons clear of the logo. */
-.brand { justify-self: start; margin-left: 64px; display: flex; align-items: center; gap: 10px; padding: 0; background: transparent; }
-.brand img { width: 36px; height: 36px; }
-.brand span { color: var(--text); font: 22px/1 var(--font-display); letter-spacing: -.01em; }
+.brand { justify-self: start; margin-left: 68px; display: flex; align-items: center; gap: 10px; padding: 0; background: transparent; }
+.brand img { width: 28px; height: 28px; }
+.brand span { color: var(--text); font: 18px/1 var(--font-display); letter-spacing: -.01em; }
 /* Scoped to the title bar: Settings has its own nav in its sidebar. */
-.titlebar nav { display: flex; align-self: stretch; justify-content: center; gap: 6px; }
-.titlebar nav button { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; color: var(--muted); background: transparent; border-radius: var(--radius-md); }
+.titlebar nav { display: flex; justify-content: center; gap: 4px; }
+.titlebar nav button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; color: var(--muted); background: transparent; border-radius: var(--radius-md); font-size: var(--fs-md); }
+.titlebar nav button svg { width: 18px; height: 18px; }
 .titlebar nav button:hover { color: var(--text); }
 .titlebar nav button.active { color: var(--gold-text); background: var(--gold-tint); }
+.title-actions .icon-button.active { color: var(--nav-active-text); background: var(--gold-tint); }
 .title-actions { justify-self: end; display: flex; align-items: center; gap: 4px; }
-.support-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-right: 8px; padding: 6px 12px; border: 1px solid var(--gold-line); border-radius: var(--radius-pill); color: var(--gold-text); background: var(--gold-tint); font-size: var(--fs-sm); font-weight: 600; }
-.support-pill:hover { border-color: var(--gold); background: var(--gold-tint-strong); }
+.support-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-right: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--text-soft); background: transparent; font-size: var(--fs-sm); }
+.support-pill:hover { border-color: var(--line-strong); color: var(--text); background: var(--surface-hover); }
 .support-pill svg { width: 15px; height: 15px; }
 main { width: 100%; min-width: 0; min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(450px, .85fr); }
 main.artwork-only { grid-template-columns: 1fr; }
-.page { grid-column: 1 / -1; width: 100%; min-width: 0; min-height: 0; overflow: auto; overflow-x: hidden; padding: 32px clamp(28px, 5vw, 72px) 40px; }
+main:has(> .settings-view) { display: block; }
+.page { grid-column: 1 / -1; width: 100%; min-width: 0; min-height: 0; overflow: auto; overflow-x: hidden; padding: 28px 32px 40px; }
+.page > * { width: 100%; max-width: var(--page-width); margin-inline: auto; }
 .page-head { min-width: 0; display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
 .page-head > div { min-width: 0; }
-.page-head h1 { margin: 0 0 6px; font-size: var(--fs-page); line-height: 1.1; }
+.page-head h1 { margin: 0 0 6px; }
 .page-head p { margin: 0; max-width: 620px; font-size: var(--fs-md); text-wrap: pretty; }
 
 /* Home. */
 .hero-panel { min-height: 0; position: relative; background: linear-gradient(0deg, var(--bg) 0%, transparent 58%), linear-gradient(90deg, var(--art-shade), var(--art-shade)), url("@site/bg-reforged.jpg") center / cover; border-right: 1px solid var(--line); }
-.hero-copy { position: absolute; left: 46px; right: 42px; bottom: 50px; max-width: 760px; }
-.hero-copy h1 { font-size: clamp(48px, 5vw, 72px); max-width: 780px; }
-.hero-copy p { max-width: 620px; color: var(--text-soft); font-size: var(--fs-lg); }
-.home-panel { min-height: 0; overflow: auto; padding: 28px 30px 34px; }
-.panel-head { position: sticky; top: -28px; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 0 0 20px; background: linear-gradient(var(--sunken) 80%, transparent); }
+.hero-copy { position: absolute; left: 32px; right: 32px; bottom: 32px; max-width: 620px; }
+.hero-copy h1 { font-size: clamp(36px, 3.6vw, 52px); line-height: 1.08; }
+.hero-copy p { max-width: 620px; color: var(--text-soft); font-size: var(--fs-body); }
+.home-panel { min-height: 0; overflow: auto; padding: 28px 24px 32px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; margin-right: -12px; padding: 0 0 12px; }
 .panel-head h2 { margin: 0; font-size: 20px; }
-/* The panel's Customize link, shared by News and Dailies. */
-.daily-date { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--gold-tint); }
-.daily-date span { color: var(--gold-text); font-size: var(--fs-sm); font-weight: 600; }
-.daily-date small { margin-left: auto; color: var(--muted); }
-.daily-list { margin: 14px 0; padding: 0; list-style: none; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
-.daily-item { min-height: 66px; display: grid; grid-template-columns: 42px minmax(126px, .7fr) minmax(0, 1fr); align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.daily-date { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; margin: 0; font-size: var(--fs-sm); }
+.daily-date span { color: var(--text); font-weight: 600; }
+.daily-list { margin: 8px 0 16px; padding: 0; list-style: none; }
+.daily-item { min-height: 52px; display: grid; grid-template-columns: 20px minmax(126px, .7fr) minmax(0, 1fr); align-items: center; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .daily-item:last-child { border-bottom: 0; }
-.daily-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: var(--radius-md); color: var(--gold-text); background: var(--gold-tint-strong); }
-.daily-icon svg { width: 20px; height: 20px; }
+.daily-icon { display: grid; place-items: center; color: var(--muted); }
+.daily-icon svg { width: 18px; height: 18px; }
 .daily-category { color: var(--muted); font-size: var(--fs-md); }
-.daily-item strong { min-width: 0; overflow-wrap: anywhere; }
+.daily-item strong { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .load-more { width: 100%; }
 .daily-week { width: 100%; margin: 4px 0 14px; border-collapse: collapse; font-size: var(--fs-sm); }
 .daily-week th, .daily-week td { padding: 12px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
@@ -87,14 +87,12 @@ main.artwork-only { grid-template-columns: 1fr; }
 .daily-week td { color: var(--muted); }
 
 /* Accounts. */
-.accounts-page { padding-top: 28px; }
-.accounts-list-heading { display: flex; justify-content: space-between; gap: 16px; padding: 0 12px 10px; color: var(--muted); font-size: var(--fs-xs); }
 .account-cards { width: 100%; min-width: 0; display: grid; gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); }
-.account-card { width: 100%; min-width: 0; display: grid; grid-template-columns: 20px 32px minmax(100px, 1fr) minmax(110px, 190px) auto; align-items: center; min-height: 60px; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface-row); }
+.account-card { width: 100%; min-width: 0; display: grid; grid-template-columns: 40px 32px minmax(100px, 1fr) minmax(110px, 190px) auto; align-items: center; min-height: 60px; gap: 14px; padding: 10px 14px 10px 6px; border-bottom: 1px solid var(--line); background: var(--surface-row); }
 .account-card:last-child { border-bottom: 0; }
 .account-card.selected { background: var(--gold-tint); }
-.account-select { width: 18px; height: 18px; margin: 0; accent-color: var(--gold); cursor: pointer; }
-.account-select:disabled { cursor: default; }
+/* The box is 18 px; its label gives it a 40 px target. */
+.account-select { display: grid; place-items: center; width: 40px; height: 40px; cursor: pointer; }
 .avatar { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-sm); }
 .avatar svg { width: 18px; height: 18px; }
 .account-details { min-width: 0; }
@@ -114,14 +112,14 @@ main.artwork-only { grid-template-columns: 1fr; }
 
 /* Help. */
 /* Cap the content, not the scroll box, so the scrollbar stays at the window edge. */
-.help-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; align-items: start; max-width: 1160px; }
+.help-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; align-items: start; }
 .help-nav { position: sticky; top: 0; display: grid; gap: 24px; }
 .help-nav-group { display: grid; gap: 2px; }
 .help-nav-group h2 { margin: 0; padding: 0 12px 8px; color: var(--muted); font-size: var(--fs-xs); font-weight: 600; }
 .help-nav button { min-height: 34px; padding: 7px 12px; border-radius: var(--radius-sm); color: var(--text-soft); background: transparent; font-size: var(--fs-md); text-align: left; }
 .help-nav button:hover { background: var(--surface-hover); color: var(--text); }
-.help-nav button.active { background: var(--surface-selected); color: var(--text); font-weight: 600; }
-.help-content { min-width: 0; max-width: 880px; }
+.help-nav button.active { background: var(--gold-tint-strong); color: var(--nav-active-text); }
+.help-content { min-width: 0; }
 .help-intro { font-size: var(--fs-md); }
 .help-intro p { margin: 0; }
 .issue-catalogue { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -129,14 +127,12 @@ main.artwork-only { grid-template-columns: 1fr; }
 .issue-card > h2 { margin: 0; font-size: var(--fs-lg); line-height: 1.25; letter-spacing: -.01em; }
 .issue-card .markdown-body { font-size: var(--fs-md); }
 .issue-card .markdown-body p:last-child { margin-bottom: 0; }
-.issue-help-icon { display: grid; place-items: center; border-radius: var(--radius-md); color: var(--gold-text); background: var(--gold-tint-strong); }
 .workaround { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--control); }
-.workaround > svg { width: 18px; height: 18px; margin-top: 2px; color: var(--gold); }
+.workaround > svg { width: 18px; height: 18px; margin-top: 2px; color: var(--muted); }
 .workaround > div > strong { display: block; margin-bottom: 3px; font-size: var(--fs-md); }
 .workaround p { margin: 0; font-size: var(--fs-md); }
-.issue-help { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 18px; padding: 24px; border: 1px solid var(--gold-line); border-radius: var(--radius-lg); background: var(--gold-tint); }
-.issue-help-icon { width: 48px; height: 48px; }
-.issue-help h2, .feedback-card h2 { margin: 0 0 12px; font-size: var(--fs-xl); letter-spacing: -.01em; }
+.issue-help { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.issue-help h2, .feedback-card h2 { margin: 0 0 12px; font-size: var(--fs-lg); }
 .issue-help ol { margin: 0; padding-left: 20px; color: var(--muted); line-height: 1.55; }
 .issue-help li + li { margin-top: 5px; }
 .issue-help-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
@@ -159,28 +155,28 @@ textarea { resize: vertical; }
 .feedback-form .inline-message { margin: 0; color: var(--danger-text); background: var(--danger-tint); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-/* Launch bar and account picker. The blur creates a stacking context; keep it
-   above sticky content so the account picker can overlap it. */
-.launchbar { -webkit-app-region: drag; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 13px 30px; border-top: 1px solid var(--line); background: var(--chrome); backdrop-filter: blur(22px) saturate(140%); }
+/* Launch bar and account picker. The bar stacks above sticky content and notices, so the
+   open account picker covers them. */
+.launchbar { -webkit-app-region: drag; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 20px; border-top: 1px solid var(--line); background: var(--sunken); }
 .launchbar button { -webkit-app-region: no-drag; }
 .readiness { min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.status-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: var(--success); background: var(--success-tint); }
-.status-icon svg { width: 18px; height: 18px; }
-.status-working .status-icon { color: var(--gold); background: var(--gold-tint-strong); }
-.status-warning .status-icon { color: var(--warning); background: var(--warning-tint); }
-.status-danger .status-icon { color: var(--danger); background: var(--danger-tint); }
+.status-icon { display: grid; place-items: center; color: var(--muted); }
+.status-icon svg { width: 20px; height: 20px; }
+.status-warning .status-icon { color: var(--warning); }
+.status-danger .status-icon { color: var(--danger); }
 .status-copy { min-width: 0; display: grid; gap: 3px; }
+.status-copy strong { font-size: var(--fs-md); font-weight: 600; }
 .status-copy strong, .status-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status-copy small { color: var(--muted); font-size: var(--fs-sm); }
-.status-copy progress { width: min(280px, 100%); height: 5px; border: 0; accent-color: var(--gold); }
+.status-copy progress { width: min(280px, 100%); }
 .status-actions { display: flex; align-items: center; gap: 6px; }
 .picker-wrap { position: relative; }
-.account-picker { min-width: 190px; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); text-align: left; background: var(--control); }
+.account-picker { min-width: 190px; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--radius-md); text-align: left; background: var(--control); }
 .account-picker:hover { border-color: var(--line-strong); }
 .account-picker span { display: grid; flex: 1; }
-.account-picker small { color: var(--muted); font-size: var(--fs-xs); }
+.account-picker small { color: var(--muted); font-size: var(--fs-xs); line-height: 1.2; }
 .account-picker > svg:last-child { width: 16px; }
-.account-picker strong { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-picker strong { max-width: 180px; font-size: var(--fs-md); font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account-picker.expanded { border-color: var(--line-strong); background: var(--surface-hover); }
 .account-picker.expanded > svg:last-child { transform: rotate(180deg); }
 .profile-picker { position: absolute; right: 0; bottom: calc(100% + 12px); z-index: 20; display: flex; flex-direction: column; width: 390px; max-width: calc(100vw - 44px); max-height: calc(100dvh - 130px); padding: 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface-solid); box-shadow: var(--shadow-pop); }
@@ -196,23 +192,24 @@ textarea { resize: vertical; }
 .profile-copy b { font-size: var(--fs-md); font-weight: 600; overflow-wrap: anywhere; }
 .profile-copy small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--fs-xs); line-height: 1.4; }
 .profile-open-dot { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: var(--success); }
-/* The per-account action in Accounts and the picker: a small gold-tinted button. */
 /* An account row's Play, Show or Cancel is a small secondary button; one width keeps the rows aligned. */
 .profile-action { min-width: 82px; }
-.profile-picker .checkbox { display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--line-strong); border-radius: 4px; }
-.profile-picker .checkbox.checked { border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
-.profile-picker .checkbox svg { width: 13px; }
 .profile-picker .manage { display: flex; flex-shrink: 0; align-items: center; gap: 9px; width: 100%; min-height: 46px; margin-top: 8px; padding: 12px; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-md) var(--radius-md); text-align: left; color: var(--muted); background: transparent; font-size: var(--fs-sm); }
 .profile-picker .manage svg { width: 16px; }
 .profile-picker .manage:hover { color: var(--text); background: var(--surface-hover); }
-.launch { min-width: 220px; min-height: 56px; border-radius: var(--radius-md); font-size: var(--fs-body); }
-.launch svg { width: 20px; height: 20px; }
+.launch { min-width: 180px; min-height: 44px; font-size: 15px; }
+.launch svg { width: 18px; height: 18px; }
+
+/* A native bar with a border loses its accent colour, so it is drawn here. */
+progress { appearance: none; height: 4px; border: 0; border-radius: var(--radius-pill); overflow: hidden; background: var(--switch-track); }
+progress::-webkit-progress-bar { background: transparent; }
+progress::-webkit-progress-value { border-radius: var(--radius-pill); background: var(--gold); }
 
 /* Dialogs and notices. */
-.icon-options, .color-options { margin: 18px 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-md); }
-.icon-options legend, .color-options legend { padding: 0 7px; color: var(--muted); }
-.icon-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.icon-options button { padding: 9px; border-radius: var(--radius-sm); text-transform: capitalize; background: var(--control); }
+.icon-options, .color-options { min-width: 0; margin: 0; padding: 0; border: 0; }
+.icon-options legend, .color-options legend { padding: 0 0 8px; color: var(--text-soft); font-size: var(--fs-md); }
+.icon-options { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.icon-options button { display: grid; place-items: center; min-height: 40px; padding: 0; border-radius: var(--radius-sm); background: var(--control); }
 .icon-options button:hover { background: var(--surface-hover); }
 .icon-options button.selected { outline: 2px solid var(--gold); }
 .color-options { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
@@ -220,20 +217,21 @@ textarea { resize: vertical; }
 .color-options > button.selected { outline: 2px solid var(--text); outline-offset: 2px; }
 .color-options label { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .color-options input { width: 38px; height: 32px; padding: 2px; }
-.archive-account-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; margin-top: 2px; padding: 16px 0; border-top: 1px solid var(--line); }
-.archive-account-row > span { display: grid; gap: 4px; }
-.archive-account-row small { color: var(--muted); }
-.toast { position: fixed; z-index: 30; right: 26px; bottom: 112px; width: min(540px, calc(100% - 52px)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 13px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-pop); }
+.account-data-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.account-data-row > span { display: grid; gap: 4px; }
+.account-data-row strong { font-size: var(--fs-md); font-weight: 600; }
+.account-data-row small { color: var(--muted); font-size: var(--fs-sm); line-height: 1.4; }
+.toast { position: fixed; z-index: 4; right: 20px; bottom: 84px; width: min(440px, calc(100% - 40px)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 13px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-pop); }
 .toast > svg { color: var(--success); }
 .toast div { min-width: 0; display: grid; gap: 4px; }
-.toast span { color: var(--muted); font-size: var(--fs-md); overflow-wrap: break-word; }
-.setup-card { padding: 14px; }
-.setup-card h2 { margin: 10px 0 14px; font: 32px/1.1 var(--font-display); }
-.setup-card p { font-size: var(--fs-body); }
-.setup-card .setup-note { padding: 12px 14px; border-radius: var(--radius-md); color: var(--text-soft); background: var(--gold-tint); font-size: var(--fs-md); }
+.toast strong { font-size: var(--fs-md); }
+.toast span { color: var(--muted); font-size: var(--fs-sm); overflow-wrap: break-word; }
+/* First start: two short steps in the same dialog as every other. */
+.setup-card { display: grid; gap: 16px; }
+.setup-card p { margin: 0; font-size: var(--fs-md); }
 
 @media (max-width: 980px) {
-  .titlebar { grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr); gap: 12px; padding-inline: 22px; }
+  .titlebar { grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr); gap: 12px; }
   /* Navigation keeps its labels and drops its icons, so five tabs fit down to the 800 px window;
      Discord and GitHub stay reachable from Help. */
   .titlebar nav button { padding-inline: 11px; }
@@ -241,15 +239,14 @@ textarea { resize: vertical; }
   .title-actions .icon-button:not([aria-label="Settings"]) { display: none; }
   .support-pill { margin-right: 4px; }
   main { grid-template-columns: 1fr; overflow: auto; }
-  .hero-panel { min-height: 430px; border-right: 0; }
-  .home-panel { overflow: visible; }
-  .launchbar { padding-inline: 22px; }
-  .status-copy small { display: none; }
-  /* Beside two actions (an update's Later and Restart) the title takes a second line, not an ellipsis. */
-  .status-copy strong { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  /* Above the panel the picture is as tall as its text, so the list below starts in view. */
+  main:not(.artwork-only) .hero-panel { min-height: 260px; display: flex; align-items: flex-end; border-right: 0; }
+  main:not(.artwork-only) .hero-copy { position: relative; inset: auto; padding: 28px 32px 16px; }
+  .home-panel { overflow: visible; padding-inline: 32px; }
+  /* The detail takes a second line, not an ellipsis; beside two actions so does the title. */
+  .status-copy strong, .status-copy small { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .account-picker { min-width: 150px; padding-inline: 11px; }
-  .launch { min-width: 170px; }
-  .page { padding-inline: 32px; }
+  .launch { min-width: 150px; }
 }
 @media (max-width: 820px) {
   .help-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
@@ -257,7 +254,7 @@ textarea { resize: vertical; }
   .help-nav-group { display: contents; }
   .help-nav-group h2 { display: none; }
   .help-nav button { flex: 0 0 auto; }
-  .account-card { grid-template-columns: 20px 32px minmax(0, 1fr) auto; gap: 8px 12px; }
+  .account-card { grid-template-columns: 40px 32px minmax(0, 1fr) auto; gap: 4px 12px; }
   .account-state { grid-column: 3; grid-row: 2; }
   .account-actions { grid-column: 4; grid-row: 1 / 3; }
   .account-select, .avatar { grid-row: 1 / 3; }
@@ -270,7 +267,7 @@ textarea { resize: vertical; }
   .readiness { grid-column: 1 / -1; }
   .picker-wrap { justify-self: stretch; }
   .account-picker { width: 100%; }
-  .launch { width: auto; min-width: 170px; min-height: 48px; }
+  .launch { width: auto; min-width: 150px; }
   /* The wordmark goes first: the logo alone still leads home, and five tabs keep their room. */
   .titlebar { grid-template-columns: auto minmax(0, 1fr) auto; }
   .brand span { display: none; }
@@ -278,21 +275,14 @@ textarea { resize: vertical; }
   .form-row { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
-  .app-shell { grid-template-rows: 64px minmax(0, 1fr) auto; }
-  .titlebar { gap: 6px; padding: 12px 14px 8px; }
+  .app-shell { grid-template-rows: 52px minmax(0, 1fr) auto; }
+  .titlebar { gap: 6px; padding: 0 14px; }
   .titlebar nav { gap: 0; }
   .titlebar nav button, .title-actions .icon-button { padding-inline: 8px; }
   .support-pill { margin-right: 0; }
-  .hero-panel { min-height: 330px; }
-  .hero-copy { left: 24px; right: 24px; bottom: 34px; }
-  .hero-copy h1 { font-size: 44px; }
   .home-panel, .page { padding: 24px 20px; }
   .panel-head { gap: 12px; flex-wrap: wrap; }
-  .daily-date { align-items: baseline; flex-wrap: wrap; }
-  .daily-date small { width: 100%; margin-left: 0; }
-  .issue-help { grid-template-columns: 1fr; }
   .page-head { gap: 16px; flex-wrap: wrap; }
-  .page-head h1 { font-size: 30px; }
   .archived-accounts article { grid-template-columns: minmax(0, 1fr); }
   .launchbar { gap: 8px; padding: 10px 14px; }
   .status-actions { gap: 2px; }
@@ -300,17 +290,16 @@ textarea { resize: vertical; }
   .toast { right: 14px; bottom: 128px; width: calc(100% - 28px); }
 }
 @media (max-width: 520px) {
-  .daily-item { grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; }
+  .daily-item { grid-template-columns: 20px minmax(0, 1fr); gap: 2px 12px; }
   .daily-icon { grid-row: 1 / 3; }
   .daily-category { align-self: end; }
   .daily-item strong { align-self: start; }
   .daily-week th, .daily-week td { padding-inline: 4px; }
   .daily-week tbody th { white-space: normal; }
-  .account-card { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 6px 10px; }
+  .account-card { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 4px 10px; }
   .avatar { display: none; }
   .account-state { grid-column: 2; }
   .account-actions { grid-column: 3; width: auto; }
-  .accounts-list-heading span:last-child { display: none; }
 }
 @media (max-width: 480px) {
   /* Five labelled tabs fit beside the Support pill at 450 px (a 900 px window at 200 % zoom). */
@@ -319,9 +308,7 @@ textarea { resize: vertical; }
   .issue-help-actions button { width: 100%; }
 }
 @media (max-height: 520px) {
-  .app-shell { grid-template-rows: 56px minmax(0, 1fr) auto; }
-  .titlebar { padding-block: 8px 4px; }
-  .brand img { width: 30px; height: 30px; }
+  .app-shell { grid-template-rows: 48px minmax(0, 1fr) auto; }
   .launchbar { grid-template-columns: auto minmax(0, 1fr) minmax(120px, auto); padding-block: 7px; }
   .readiness { grid-column: auto; }
   .status-copy, .status-actions { display: none; }
@@ -334,33 +321,4 @@ textarea { resize: vertical; }
 }
 @media (prefers-reduced-motion: no-preference) {
   button, .modal, .toast { transition: transform .2s cubic-bezier(.16, 1, .3, 1), opacity .2s ease, background-color .15s ease, border-color .15s ease, color .15s ease; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .titlebar, .launchbar { backdrop-filter: none; }
-}
-
-/* Desktop preferences: quiet rows, fixed navigation, and controls aligned
-   across sections. The game identity belongs to the surrounding launcher. */
-.settings-shell { grid-template-rows: 56px minmax(0, 1fr) auto; background: var(--field); font-size: var(--fs-md); }
-.settings-shell .titlebar { padding: 8px 20px; background: var(--sunken); backdrop-filter: none; }
-.settings-shell .brand img { width: 28px; height: 28px; }
-.settings-shell .brand span { font-size: 18px; }
-.settings-shell .titlebar nav button { font-size: var(--fs-sm); }
-.settings-shell main { display: block; min-height: 0; overflow: hidden; }
-.settings-shell .launchbar { padding: 8px 20px; gap: 12px; background: var(--sunken); backdrop-filter: none; }
-.settings-shell .launch, .settings-shell .account-picker { min-height: 36px; padding-block: 6px; border-radius: var(--radius-sm); font-size: var(--fs-sm); }
-.settings-shell .launch { min-width: 130px; }
-.settings-shell .account-picker { min-width: 152px; gap: 8px; }
-.settings-shell .status-copy { display: grid; }
-.settings-shell .status-copy strong { font-size: var(--fs-xs); font-weight: 500; }
-.settings-shell .status-copy small, .settings-shell .account-picker small { display: none; }
-.settings-shell .status-icon { width: 24px; height: 24px; border-radius: 0; background: transparent; }
-.settings-shell .readiness.status-danger .status-actions { display: flex; }
-@media (max-width: 600px) {
-  .settings-shell { grid-template-rows: 48px minmax(0, 1fr) auto; }
-  .settings-shell .titlebar { grid-template-columns: 76px minmax(0, 1fr) auto; padding: 6px 8px; gap: 4px; }
-  .settings-shell .title-actions .icon-button { padding-inline: 4px; }
-  .settings-shell .launchbar { grid-template-columns: minmax(0, 1fr) auto; padding: 4px 12px; gap: 6px; }
-  .settings-shell .readiness { grid-column: 1 / -1; }
-  .settings-shell .account-picker { min-width: 0; }
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * The account dialogs: Add account, and Edit account with its name, appearance and Archive.
+ * The account dialogs: Add account, and Edit account with its name, appearance, the reset of its
+ * saved game files, and Archive.
  * Each dialog owns its draft and shows its own failure inside itself: the launch bar behind an
  * open dialog is inert (BaseModal), so an error there would reach no one. Without a native
  * bridge (browser preview) an edit changes only the shown accounts.
@@ -67,13 +68,13 @@ const editError = ref("");
 const archiveError = ref("");
 const saving = ref(false);
 const edited = computed(() => props.profiles.find((profile) => profile.id === editing.value) ?? null);
-/** The first visible account stays, and an account with an open game window cannot be archived. */
-const canArchive = computed(() => {
-  const profile = edited.value;
-  return profile !== null
-    && profile.id !== props.profiles.find((each) => !each.archived)?.id
-    && (profile.state === "ready" || profile.state === "failed");
-});
+/** Main refuses both while the account's game window is open, opening or waiting. */
+const closed = computed(() => edited.value?.state === "ready" || edited.value?.state === "failed");
+/** The first visible account stays. */
+const first = computed(() => edited.value?.id === props.profiles.find((each) => !each.archived)?.id);
+const canArchive = computed(() => closed.value && !first.value);
+const resetNote = ref("");
+const resetError = ref("");
 watch(editing, () => {
   const profile = edited.value;
   if (!profile) return;
@@ -82,6 +83,8 @@ watch(editing, () => {
   editColor.value = profile.appearance.color;
   editError.value = "";
   archiveError.value = "";
+  resetNote.value = "";
+  resetError.value = "";
 }, { immediate: true });
 
 async function saveEdit() {
@@ -105,6 +108,17 @@ async function saveEdit() {
   }
 }
 
+async function resetGameStorage() {
+  const profile = edited.value;
+  if (!profile || !closed.value) return;
+  resetError.value = "";
+  try {
+    if (await props.native?.profiles.resetGameStorage(profile.id)) resetNote.value = "Removed the next time you open this account.";
+  } catch {
+    resetError.value = "The saved game files could not be reset. Try again.";
+  }
+}
+
 async function archive() {
   const profile = edited.value;
   if (!profile || !canArchive.value) return;
@@ -120,10 +134,14 @@ async function archive() {
 
 <template>
   <BaseModal v-if="adding" labelledby="add-account-title" @close="adding = false">
-    <form @submit.prevent="createProfile"><div class="modal-head"><h2 id="add-account-title">Add account</h2><button type="button" class="icon-button" aria-label="Close" @click="adding = false"><X /></button></div><p>This opens another separate Guild Wars window. Sign-in stays inside the game.</p><label>Name<input v-model="newName" autofocus maxlength="48" placeholder="Second account" :aria-invalid="!!addError" :aria-describedby="addError ? 'account-add-error' : undefined" /></label><p v-if="addError" id="account-add-error" class="dialog-error" role="alert">{{ addError }}</p><details><summary>Appearance</summary><ProfileAppearanceFields v-model:icon="newIcon" v-model:color="newColor" /></details><div class="form-actions"><button type="button" class="secondary" @click="adding = false">Cancel</button><button class="primary" :disabled="!newName.trim()">Add account</button></div></form>
+    <form @submit.prevent="createProfile"><div class="modal-head"><h2 id="add-account-title">Add account</h2><button type="button" class="icon-button" aria-label="Close" @click="adding = false"><X /></button></div><p>Each account opens in its own Guild Wars window. You sign in there.</p><label>Name<input v-model="newName" autofocus maxlength="48" placeholder="Second account" :aria-invalid="!!addError" :aria-describedby="addError ? 'account-add-error' : undefined" /></label><p v-if="addError" id="account-add-error" class="dialog-error" role="alert">{{ addError }}</p><details><summary>Appearance</summary><ProfileAppearanceFields v-model:icon="newIcon" v-model:color="newColor" /></details><div class="form-actions"><button type="button" class="secondary" @click="adding = false">Cancel</button><button class="primary" :disabled="!newName.trim()">Add account</button></div></form>
   </BaseModal>
 
   <BaseModal v-if="editing" labelledby="appearance-title" :dismissible="!saving" @close="editing = null">
-    <form @submit.prevent="saveEdit"><fieldset class="account-edit-fields" :disabled="saving"><div class="modal-head"><h2 id="appearance-title">Edit account</h2><button type="button" class="icon-button" aria-label="Close" :disabled="saving" @click="editing = null"><X /></button></div><p>Choose a name and appearance you can recognize at a glance.</p><label>Name<input v-model="editName" maxlength="48" required :disabled="saving" :aria-invalid="!!editError" :aria-describedby="editError ? 'account-edit-error' : undefined" /></label><p v-if="editError" id="account-edit-error" class="dialog-error" role="alert">{{ editError }}</p><ProfileAppearanceFields v-model:icon="editIcon" v-model:color="editColor" /><div v-if="canArchive" class="archive-account-row"><span><strong>Archive account</strong><small>Hide this account without deleting its data.</small></span><button type="button" class="secondary" :aria-describedby="archiveError ? 'account-archive-error' : undefined" @click="archive"><Archive />Archive</button></div><p v-if="archiveError" id="account-archive-error" class="dialog-error" role="alert">{{ archiveError }}</p><div class="form-actions"><button type="button" class="secondary" :disabled="saving" @click="editing = null">Cancel</button><button class="primary" :disabled="saving">{{ saving ? 'Saving…' : 'Save changes' }}</button></div></fieldset></form>
+    <form @submit.prevent="saveEdit"><fieldset class="account-edit-fields" :disabled="saving"><div class="modal-head"><h2 id="appearance-title">Edit account</h2><button type="button" class="icon-button" aria-label="Close" :disabled="saving" @click="editing = null"><X /></button></div><label>Name<input v-model="editName" maxlength="48" required :disabled="saving" :aria-invalid="!!editError" :aria-describedby="editError ? 'account-edit-error' : undefined" /></label><p v-if="editError" id="account-edit-error" class="dialog-error" role="alert">{{ editError }}</p><ProfileAppearanceFields v-model:icon="editIcon" v-model:color="editColor" />
+      <div class="account-data-row"><span><strong>Saved game files</strong><small role="status">{{ resetNote || (closed ? "Game settings, templates, screenshots and chat logs of this account." : "Close this account’s game window to reset them.") }}</small></span><button type="button" class="secondary small" :disabled="!closed" :aria-describedby="resetError ? 'account-reset-error' : undefined" @click="resetGameStorage">Reset saved game files…</button></div>
+      <p v-if="resetError" id="account-reset-error" class="dialog-error" role="alert">{{ resetError }}</p>
+      <div class="account-data-row"><span><strong>Archive account</strong><small>{{ first ? "The first account in the list cannot be archived." : closed ? "Hides the account and keeps its data." : "Close this account’s game window to archive it." }}</small></span><button type="button" class="secondary small" :disabled="!canArchive" :aria-describedby="archiveError ? 'account-archive-error' : undefined" @click="archive"><Archive />Archive</button></div>
+      <p v-if="archiveError" id="account-archive-error" class="dialog-error" role="alert">{{ archiveError }}</p><div class="form-actions"><button type="button" class="secondary" :disabled="saving" @click="editing = null">Cancel</button><button class="primary" :disabled="saving">{{ saving ? 'Saving…' : 'Save changes' }}</button></div></fieldset></form>
   </BaseModal>
 </template>

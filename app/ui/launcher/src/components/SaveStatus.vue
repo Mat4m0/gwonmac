@@ -15,7 +15,7 @@ withDefaults(defineProps<{
 
 <template>
   <footer class="save-status" :class="{ 'save-failed': status.state.value === 'failed', 'save-idle': status.state.value === 'idle' }">
-    <span class="status-line" role="status"><template v-if="status.state.value === 'saving'">Saving…</template><template v-else-if="status.state.value === 'saved'">{{ status.savedNote.value }}</template><template v-else-if="status.state.value === 'idle' && idleNote">Changes save right away and apply in every game window.</template></span>
+    <span class="status-line" role="status"><template v-if="status.state.value === 'saving'">Saving…</template><template v-else-if="status.state.value === 'saved'">{{ status.savedNote.value }}</template><template v-else-if="status.state.value === 'idle' && idleNote">Changes save right away.</template></span>
     <template v-if="status.state.value === 'failed'">
       <span class="status-alert" role="alert"><strong>{{ status.edited.value.label }} could not be saved.</strong></span>
       <span class="save-actions"><button :ref="status.holdRetryButton" class="secondary small" @click="status.retry">Retry</button><button v-if="status.keepsChange" class="secondary small" @click="status.revert">Revert</button></span>

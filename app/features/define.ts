@@ -77,7 +77,7 @@ export type FeatureSettingSpecs = Readonly<Record<string, (SettingSpec<unknown> 
  * key released apps already store (the key rule in docs/settings.md). A Feature has at most one;
  * one without a switch follows the Features it `requires`. Players see a card's switch under the
  * Feature's `name` and `summary`, so it names nothing itself (./contract.ts). The launch mode's
- * switch names itself: players see it inverted, as "Play the plain game".
+ * switch names itself: "Use Features".
  */
 /** The key of a feature's switch, or never for a feature without one. */
 export type FeatureSwitchKey<Each> = Each extends Readonly<{ settings: infer Specs }>

@@ -158,7 +158,7 @@ async function toggleProfile(id: ProfileId) {
 async function primaryAction() {
   if (busy.value || selected.value.length === 0) return;
   if (snapshot.value.readiness.state === "repair-required") {
-    openSettings("game-files");
+    await repairGameFiles();
     return;
   }
   busy.value = true;
@@ -168,7 +168,7 @@ async function primaryAction() {
       await native?.profiles.show(selected.value[0]!);
     } else if (closedSelected.value.length > 0) await native?.profiles.play(closedSelected.value.map((profile) => profile.id));
   } catch {
-    operationError.value = "Guild Wars could not be opened. Your account data was not changed. Try again.";
+    operationError.value = "Guild Wars could not be opened. Try again.";
   } finally {
     busy.value = false;
   }
@@ -177,10 +177,6 @@ async function primaryAction() {
 async function playProfile(id: ProfileId) {
   const profile = snapshot.value.profiles.find(candidate => candidate.id === id);
   if (!profile || profile.archived || (profile.state !== "ready" && profile.state !== "failed")) return;
-  if (snapshot.value.readiness.state === "repair-required") {
-    openSettings("game-files");
-    return;
-  }
   await runAction("This account could not be opened. Try again.", () => native?.profiles.play([id]));
 }
 
@@ -318,9 +314,8 @@ async function updateContent(content: NonNullable<LauncherPreferencesPatch["cont
 <template>
   <div v-if="startupError" class="launcher-boot launcher-error" role="alert"><AlertTriangle /><h1>The launcher could not open</h1><p>Your accounts and game files were not changed.</p><button class="primary" @click="retryStartup">Retry</button></div>
   <div v-else-if="!synchronized" class="launcher-boot" role="status">Opening launcher…</div>
-  <div v-else class="app-shell" :class="{ 'settings-shell': route === 'settings' }">
+  <div v-else class="app-shell">
     <LauncherHeader :route="route" :simple="simple" @navigate="navigate" @settings="openSettings()" @external="openExternal" />
-
 
     <main :class="{ 'artwork-only': route === 'home' && !snapshot.preferences.content.news && !snapshot.preferences.content.dailies }">
       <HomeView v-if="route === 'home'" :snapshot="snapshot" @settings="openSettings('home')" @preferences="updateContent" @news="openNews" @read="readNews" />
@@ -368,7 +363,7 @@ async function updateContent(content: NonNullable<LauncherPreferencesPatch["cont
       :update-dismissed="updateBannerDismissed"
       @toggle="toggleProfile"
       @play="playProfile"
-        @cancel="cancelProfile"
+      @cancel="cancelProfile"
       @show="showProfile"
       @action="primaryAction"
       @manage="route = 'accounts'"
@@ -385,10 +380,18 @@ async function updateContent(content: NonNullable<LauncherPreferencesPatch["cont
     <div v-if="snapshot.experience.preferencesReset" class="toast"><AlertTriangle /><div><strong>Launcher preferences were reset.</strong><span>Your accounts, saved login, game files, builds, and templates were not changed.</span></div><button class="icon-button" aria-label="Dismiss" @click="dismissPreferencesReset"><X /></button></div>
     <div v-else-if="snapshot.experience.showMigrationNotice" class="toast"><Check /><div><strong>{{ snapshot.experience.installationKind === 'migrated-single' ? 'Your existing account is ready.' : 'Your accounts are ready.' }}</strong><span>We kept your saved login, settings, builds, templates, and game files.</span></div><button class="icon-button" aria-label="Dismiss" @click="dismissMigrationNotice"><X /></button></div>
 
-    <BaseModal v-if="snapshot.experience.setup === 'pending'" labelledby="setup-title" :dismissible="false" wide>
-      <div class="setup-card">
-        <template v-if="setupStep === 1"><h2 id="setup-title">Welcome to Guild Wars Reforged</h2><p>Guild Wars Reforged runs Guild Wars on your Mac. It is an unofficial community project and is not affiliated with ArenaNet or NCSOFT.</p><div class="form-actions"><button class="primary" @click="setupStep = 2">Continue</button></div></template>
-        <template v-else><h2 id="setup-title">Features</h2><p>Features add to the game. Build Library saves team builds. Travel opens a map search. Xunlai Storage opens storage in supported outposts.</p><p><strong>Features apply to every account.</strong> You can change this later in Settings.</p><p class="setup-note">If you turn on Features, the app restarts once to finish setup.</p><p v-if="setupError" class="dialog-error" role="alert">{{ setupError }}</p><div class="form-actions spread"><button class="secondary" @click="setupStep = 1">Back</button><span /><button class="secondary" @click="completeSetup(false)">Play the plain game</button><button class="primary" @click="completeSetup(true)">Turn on Features</button></div></template>
+    <BaseModal v-if="snapshot.experience.setup === 'pending'" labelledby="setup-title" :dismissible="false">
+      <div v-if="setupStep === 1" class="setup-card">
+        <h2 id="setup-title">Welcome to GWonMac</h2>
+        <p>GWonMac runs Guild Wars Reforged on your Mac. It is an unofficial community project, not affiliated with ArenaNet or NCSOFT.</p>
+        <div class="form-actions"><button class="primary" @click="setupStep = 2">Continue</button></div>
+      </div>
+      <div v-else class="setup-card">
+        <h2 id="setup-title">Use Features?</h2>
+        <p>Features are optional additions to the official game, such as map travel, saved team builds and Xunlai Storage. You choose each one, and they apply to every account.</p>
+        <p>You can change this later in the Features tab. Using Features restarts the launcher once.</p>
+        <p v-if="setupError" class="dialog-error" role="alert">{{ setupError }}</p>
+        <div class="form-actions spread"><button class="quiet" @click="setupStep = 1">Back</button><span /><button class="secondary" @click="completeSetup(false)">Not now</button><button class="primary" @click="completeSetup(true)">Use Features</button></div>
       </div>
     </BaseModal>
   </div>
