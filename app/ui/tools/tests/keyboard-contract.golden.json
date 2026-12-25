@@ -343,7 +343,7 @@
   },
   "feature-off": {
     "1": "Home | focus search | sel - | q \"alcohol timer1\" | action - | life outpost | canvas down 0 up 0 pointer 0",
-    "Enter": "Settings | focus button.primary | sel feature:alcoholTimer | q \"alcohol timer\" | action - | life outpost | canvas down 0 up 0 pointer 0",
+    "Enter": "Settings | focus input[Alcohol Timer] | sel feature:alcoholTimer | q \"alcohol timer\" | action - | life outpost | canvas down 0 up 0 pointer 0",
     "Backspace": "Home | focus search | sel feature:alcoholTimer | q \"alcohol time\" | action - | life outpost | canvas down 0 up 0 pointer 0",
     "Home": "Home | focus search | sel feature:alcoholTimer | q \"alcohol timer\" | action - | life outpost | canvas down 0 up 0 pointer 0",
     "Meta+Enter": "Home | focus search | sel feature:alcoholTimer | q \"alcohol timer\" | action - | life outpost | canvas down 0 up 0 pointer 0",
