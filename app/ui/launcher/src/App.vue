@@ -355,6 +355,9 @@ async function updateContent(content: NonNullable<LauncherPreferencesPatch["cont
       <SettingsView v-else :snapshot="settingsSnapshot" :native="native" :launcher="{ snapshot, native }" :target="settingsTarget" @fixture="snapshot = $event" @section="settingsSection = $event" @features="openSettings" />
     </main>
 
+    <div v-if="snapshot.experience.preferencesReset" class="launch-notice warning" role="status"><AlertTriangle /><div><strong>Launcher preferences were reset.</strong><span>Your accounts, saved login, game files, builds, and templates were not changed.</span></div><button class="icon-button" aria-label="Dismiss" @click="dismissPreferencesReset"><X /></button></div>
+    <div v-else-if="snapshot.experience.showMigrationNotice" class="launch-notice" role="status"><Check /><div><strong>{{ snapshot.experience.installationKind === 'migrated-single' ? 'Your existing account is ready.' : 'Your accounts are ready.' }}</strong><span>We kept your saved login, settings, builds, templates, and game files.</span></div><button class="icon-button" aria-label="Dismiss" @click="dismissMigrationNotice"><X /></button></div>
+
     <LaunchBar
       :snapshot="snapshot"
       :selected="selected"
@@ -376,9 +379,6 @@ async function updateContent(content: NonNullable<LauncherPreferencesPatch["cont
     />
 
     <AccountDialogs v-model:adding="addOpen" v-model:editing="editedProfile" :profiles="snapshot.profiles" :native="native" @preview="snapshot = { ...snapshot, profiles: $event }" />
-
-    <div v-if="snapshot.experience.preferencesReset" class="toast"><AlertTriangle /><div><strong>Launcher preferences were reset.</strong><span>Your accounts, saved login, game files, builds, and templates were not changed.</span></div><button class="icon-button" aria-label="Dismiss" @click="dismissPreferencesReset"><X /></button></div>
-    <div v-else-if="snapshot.experience.showMigrationNotice" class="toast"><Check /><div><strong>{{ snapshot.experience.installationKind === 'migrated-single' ? 'Your existing account is ready.' : 'Your accounts are ready.' }}</strong><span>We kept your saved login, settings, builds, templates, and game files.</span></div><button class="icon-button" aria-label="Dismiss" @click="dismissMigrationNotice"><X /></button></div>
 
     <BaseModal v-if="snapshot.experience.setup === 'pending'" labelledby="setup-title" :dismissible="false">
       <div v-if="setupStep === 1" class="setup-card">

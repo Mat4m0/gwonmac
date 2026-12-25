@@ -48,6 +48,7 @@ macOS supplies interaction.
 - Surfaces are flat: solid colours and one hairline. No gradients, glows, blur,
   decorative pictures or coloured icon tiles; a Feature shows its icon on a
   neutral tile. The key art on Home is the one picture.
+- A one-time message is a row above the launch bar. It never covers the page.
 - The launch bar says the most urgent thing first, in one line with one action:
   a failure, then what stops the game, then an account that closed, then updates
   and downloads. When all is well it says only "Ready to play".

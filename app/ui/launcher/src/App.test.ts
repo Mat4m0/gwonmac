@@ -333,7 +333,7 @@ describe("unified launcher shell", () => {
     const wrapper = mount(App);
     await flushPromises();
 
-    expect(wrapper.get(".toast").text()).toContain("Your existing account is ready");
+    expect(wrapper.get(".launch-notice").text()).toContain("Your existing account is ready");
     await vi.advanceTimersByTimeAsync(8_000);
     expect(dismissMigrationNotice).toHaveBeenCalledOnce();
   });
@@ -365,7 +365,7 @@ describe("unified launcher shell", () => {
     const wrapper = mount(App);
     await flushPromises();
     expect(wrapper.text()).toContain("Launcher preferences were reset");
-    await wrapper.get('.toast button[aria-label="Dismiss"]').trigger("click");
+    await wrapper.get('.launch-notice button[aria-label="Dismiss"]').trigger("click");
     expect(dismissPreferencesReset).toHaveBeenCalledOnce();
   });
 
