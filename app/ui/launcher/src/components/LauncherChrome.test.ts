@@ -94,6 +94,7 @@ describe("launcher chrome", () => {
       readiness: {
         state: "playable" as const,
         backgroundDownload: { status: "paused" as const },
+        notice: null,
       },
       tools: { ...fixtureSnapshot.tools, loaded: false },
     };

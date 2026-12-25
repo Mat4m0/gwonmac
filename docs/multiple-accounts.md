@@ -164,7 +164,8 @@ hidden after `ready-to-show`; the game renderer then submits the dedicated
 `gameReadyToPresent` event with its owning profile. Main accepts that event once per document,
 restores maximize or fullscreen state, and presents the window only if the
 launch still owns focus. A crash or 90-second timeout destroys only that
-profile window and returns a local retry state. Diagnostics are not used as
+profile window and returns a local retry state. A crash first rolls back an
+unconfirmed client, so Retry opens one that worked. Diagnostics are not used as
 presentation control flow.
 
 **Open** means the profile owns an existing native game window with a live

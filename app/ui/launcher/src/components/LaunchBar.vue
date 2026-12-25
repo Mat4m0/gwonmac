@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { AlertTriangle, Check, ChevronDown, Clock3, Play, RotateCcw, Settings, Users, WifiOff, X } from "lucide-vue-next";
+import { AlertTriangle, Check, ChevronDown, Clock3, Play, RotateCcw, Settings, Users, X } from "lucide-vue-next";
 import type { LauncherSnapshot } from "@shared/launcher-contracts";
 import type { ProfileId } from "@shared/multiple-accounts";
 import { launchLabel, profileStatus } from "../launcher-view-model";
@@ -22,6 +22,8 @@ const emit = defineEmits<{
   action: [];
   manage: [];
   gameFiles: [];
+  /** Checks the game files and starts the newest client again; main restarts the launcher for it. */
+  repair: [];
   dismissError: [];
   dismissUpdate: [];
   installUpdate: [];
@@ -49,7 +51,7 @@ const disabled = computed(() => (
     && selectedProfiles.value.length > 1
   )
 ));
-type StatusAction = "game-files" | "install-update";
+type StatusAction = "game-files" | "install-update" | "retry-client";
 type StatusTone = "ready" | "working" | "warning" | "danger";
 interface OperationalStatus {
   readonly title: string;
@@ -112,20 +114,11 @@ const operationalStatus = computed<OperationalStatus>(() => {
   const playableNotice = playableNoticePresentation(readiness);
   if (playableNotice) {
     return {
-      ...playableNotice,
+      title: playableNotice.title,
+      detail: playableNotice.detail,
       tone: "warning",
       icon: AlertTriangle,
-      action: "game-files",
-      actionLabel: "View game files",
-    };
-  }
-
-  if (readiness.state === "offline-playable") {
-    return {
-      title: "Ready to play offline",
-      detail: "Using the game files already on this Mac.",
-      tone: "warning",
-      icon: WifiOff,
+      ...(playableNotice.retry ? { action: "retry-client" as const, actionLabel: "Try the new version" } : {}),
     };
   }
 
@@ -155,6 +148,7 @@ const operationalStatus = computed<OperationalStatus>(() => {
 
 function runStatusAction(action: StatusAction) {
   if (action === "game-files") emit("gameFiles");
+  else if (action === "retry-client") emit("repair");
   else emit("installUpdate");
 }
 

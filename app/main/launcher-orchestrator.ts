@@ -6,7 +6,7 @@
  * launch decisions into the renderer. It also owns the launcher's multi-step
  * writes (create, update and reset), so the IPC handlers only confirm and call.
  */
-import type { AppUpdateState, DownloadProgress } from "../shared/contracts.js";
+import type { AppUpdateState, DownloadProgress, NoticeCode } from "../shared/contracts.js";
 import type { AccountsState } from "../shared/accounts-contracts.js";
 import type { AppSettings } from "../shared/settings/index.js";
 import {
@@ -40,7 +40,8 @@ interface LauncherAccountsOwner {
 export interface LauncherOrchestratorOptions {
   readonly accounts: LauncherAccountsOwner;
   readonly state: LauncherStateStore;
-  readonly hasActiveClient: () => boolean;
+  /** The served client, or null before one is ready. */
+  readonly activeClient: () => Readonly<{ servedBecause: NoticeCode | null }> | null;
   readonly getProgress: () => DownloadProgress;
   readonly getAppUpdate: () => AppUpdateState;
   readonly getSettings: () => AppSettings;
@@ -129,7 +130,7 @@ export class LauncherOrchestrator {
 
   async play(ids: readonly ProfileId[]): Promise<void> {
     this.options.accounts.validateOpenable(ids);
-    const playable = this.options.hasActiveClient() || this.options.allowUnreadyLaunch === true;
+    const playable = this.options.activeClient() !== null || this.options.allowUnreadyLaunch === true;
     if (!playable && this.options.getProgress().phase === "error") {
       // Repair is one global launcher state, not a profile launch failure.
       // Keep the command idempotent so a stale renderer action cannot turn
@@ -164,7 +165,7 @@ export class LauncherOrchestrator {
     const waiting = this.options.accounts.state().profiles
       .filter((profile) => profile.state === "queued")
       .map((profile) => profile.id);
-    if (this.options.hasActiveClient()) {
+    if (this.options.activeClient()) {
       // A running drain already takes every waiting profile.
       if (waiting.length > 0 && !this.options.accounts.draining) {
         // Per-profile failures are already on each row; the launcher shows them.
@@ -253,10 +254,8 @@ export class LauncherOrchestrator {
   }
 
   private readiness(progress: DownloadProgress): LauncherSnapshot["readiness"] {
-    if (this.options.hasActiveClient()) {
-      if (progress.phase !== "error" && progress.noticeCode === "offline-using-cached-client") {
-        return { state: "offline-playable" };
-      }
+    const active = this.options.activeClient();
+    if (active) {
       return {
         state: "playable",
         backgroundDownload: progress.phase === "error"
@@ -270,9 +269,7 @@ export class LauncherOrchestrator {
                 secondsRemaining: progress.secondsRemaining,
               }
             : progress.fullDownload ?? null,
-        ...(progress.phase !== "error" && progress.noticeCode
-          ? { notice: progress.noticeCode }
-          : {}),
+        notice: active.servedBecause,
       };
     }
     if (progress.phase === "error") return { state: "repair-required", reason: progress.errorCode };

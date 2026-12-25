@@ -51,7 +51,7 @@ describe("Features tab", () => {
   // Feature off, and only the plain game holds the switches (null: nothing is sent).
   it.each([
     { state: "plain game", id: "travel", tools: { ...loaded, configured: false }, checks: proved, text: "Off while you play the plain game.", stored: true, action: "Turn off", sends: null },
-    { state: "waiting for a restart", id: "travel", tools: { ...loaded, loaded: false, restartRequired: true }, checks: proved, text: "Starts the next time you open Guild Wars.", stored: true, action: "Turn off", sends: { tool: "quick-travel", enabled: false } },
+    { state: "waiting for a restart", id: "travel", tools: { ...loaded, loaded: false, restartRequired: true }, checks: proved, text: "Starts after you restart the launcher.", stored: true, action: "Turn off", sends: { tool: "quick-travel", enabled: false } },
     { state: "needs a GWonMac update", id: "quickItemMove", tools: withSwitches(loaded, { "quick-item-move": true }), checks: patchDay, text: "Needs a GWonMac update for this Guild Wars build.", stored: true, action: "Turn off", sends: { tool: "quick-item-move", enabled: false } },
     { state: "build check failed", id: "chatFilters", tools: withSwitches(loaded, { "chat-filters": true }), checks: patchDay, text: BUILD_CHECK_FAILED, stored: true, action: "Turn off", sends: { tool: "chat-filters", enabled: false } },
     { state: "checking the build", id: "skillCooldowns", tools: loaded, checks: null, text: "Checking this Guild Wars build…", stored: true, action: "Turn off", sends: { tool: "skill-cooldowns", enabled: false } },

@@ -40,7 +40,7 @@ export function createLauncherService(input: Readonly<{
   const orchestrator = new LauncherOrchestrator({
     accounts,
     state: launcherState,
-    hasActiveClient: () => clientRuntime.active !== null,
+    activeClient: () => clientRuntime.active,
     getProgress: () => clientRuntime.progress,
     getAppUpdate: () => updater.state(),
     getSettings: () => shell.currentSettings() ?? settings,

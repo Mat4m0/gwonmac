@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
-import type { DownloadProgress } from "../../app/shared/contracts.ts";
+import type { DownloadProgress, NoticeCode } from "../../app/shared/contracts.ts";
 import { DEFAULT_SETTINGS } from "../../app/shared/settings/index.ts";
 import type { AccountsState } from "../../app/shared/accounts-contracts.ts";
 import type { LauncherSnapshot } from "../../app/shared/launcher-contracts.ts";
@@ -103,7 +103,7 @@ class AccountsFixture {
   }
 }
 
-async function fixture(options: { allowUnreadyLaunch?: boolean } = {}) {
+async function fixture(options: { allowUnreadyLaunch?: boolean; servedBecause?: NoticeCode } = {}) {
   const root = await mkdtemp(join(tmpdir(), "gw-launcher-orchestrator-"));
   roots.push(root);
   const loaded = await loadOrCreateLauncherState(join(root, "launcher-state.json"), "migrated-multi");
@@ -122,7 +122,7 @@ async function fixture(options: { allowUnreadyLaunch?: boolean } = {}) {
   const orchestrator = new LauncherOrchestrator({
     accounts,
     state,
-    hasActiveClient: () => active,
+    activeClient: () => active ? { servedBecause: options.servedBecause ?? null } : null,
     getProgress: () => progress,
     getAppUpdate: () => ({ phase: "idle", currentVersion: "1.0.0" }),
     getSettings: () => DEFAULT_SETTINGS,
@@ -188,24 +188,18 @@ describe("main-owned launcher orchestration", () => {
         bytesPerSecond: 1,
         secondsRemaining: 5,
       },
+      notice: null,
     });
   });
 
-  it("keeps a non-blocking client notice with playable readiness", async () => {
-    const value = await fixture();
-    value.activate({
-      phase: "ready",
-      label: "Starting Guild Wars",
-      received: 0,
-      total: 0,
-      bytesPerSecond: 0,
-      secondsRemaining: null,
-      noticeCode: "update-failed-previous-restored",
-    });
+  it("keeps the reason for an older client while its files download", async () => {
+    const value = await fixture({ servedBecause: "update-failed-previous-restored" });
+    const running = { status: "running" as const, received: 5, total: 10, bytesPerSecond: 1, secondsRemaining: 5 };
+    value.activate({ phase: "ready", label: "Downloading", fullDownload: { status: "running" }, received: 5, total: 10, bytesPerSecond: 1, secondsRemaining: 5 });
 
     assert.deepEqual(value.orchestrator.snapshot().readiness, {
       state: "playable",
-      backgroundDownload: null,
+      backgroundDownload: running,
       notice: "update-failed-previous-restored",
     });
   });

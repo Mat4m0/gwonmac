@@ -14,15 +14,15 @@ const profile = (state: LauncherProfileSummary["state"], failure?: LauncherProfi
 
 describe("launcher view model", () => {
   it("counts only closed accounts in the primary action", () => {
-    expect(launchLabel([profile("running"), profile("ready"), profile("ready")], { state: "playable", backgroundDownload: null })).toBe("Open 2 accounts");
-    expect(launchLabel([profile("running"), profile("running")], { state: "playable", backgroundDownload: null })).toBe("Accounts are open");
-    expect(launchLabel([profile("running")], { state: "playable", backgroundDownload: null })).toBe("Show");
+    expect(launchLabel([profile("running"), profile("ready"), profile("ready")], { state: "playable", backgroundDownload: null, notice: null })).toBe("Open 2 accounts");
+    expect(launchLabel([profile("running"), profile("running")], { state: "playable", backgroundDownload: null, notice: null })).toBe("Accounts are open");
+    expect(launchLabel([profile("running")], { state: "playable", backgroundDownload: null, notice: null })).toBe("Show");
   });
 
   it("describes queued and in-progress launches without offering Play again", () => {
     expect(launchLabel([profile("queued")], { state: "preparing", progress: { phase: "starting", label: "Checking", received: 0, total: 0, bytesPerSecond: 0, secondsRemaining: null } })).toBe("Cancel waiting");
-    expect(launchLabel([profile("opening")], { state: "playable", backgroundDownload: null })).toBe("Opening account…");
-    expect(launchLabel([profile("checking"), profile("running")], { state: "playable", backgroundDownload: null })).toBe("Checking game windows…");
+    expect(launchLabel([profile("opening")], { state: "playable", backgroundDownload: null, notice: null })).toBe("Opening account…");
+    expect(launchLabel([profile("checking"), profile("running")], { state: "playable", backgroundDownload: null, notice: null })).toBe("Checking game windows…");
   });
 
   it("uses specific local failure copy", () => {

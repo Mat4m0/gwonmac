@@ -24,6 +24,7 @@ const fixtureBase: Omit<LauncherSnapshot, "features"> = {
       bytesPerSecond: 12_500_000,
       secondsRemaining: 56,
     },
+    notice: null,
   },
   appUpdate: { phase: "idle", currentVersion: "2026.8.10" },
   tools: {
@@ -94,7 +95,7 @@ export function fixtureFacts(tools: LauncherSnapshot["tools"], checks: ClientCom
 
 export const fixtureSnapshot: LauncherSnapshot = { ...fixtureBase, features: fixtureFacts(fixtureBase.tools, null) };
 
-export type LauncherFixtureScenario = "accounts" | "default" | "fresh" | "preparing" | "repair" | "offline" | "update" | "failed" | "production" | "features" | "features-restart";
+export type LauncherFixtureScenario = "accounts" | "default" | "fresh" | "preparing" | "repair" | "offline" | "update" | "failed" | "rolled-back" | "production" | "features" | "features-restart";
 
 /**
  * Build checks for the Features tab in a browser preview (`?checks=proved` or `?checks=patch-day`);
@@ -127,7 +128,7 @@ function fixtureScenario(search: string): LauncherSnapshot {
       return {
         ...fixtureSnapshot,
         experience: { ...fixtureSnapshot.experience, showMigrationNotice: false },
-        readiness: { state: "playable", backgroundDownload: null },
+        readiness: { state: "playable", backgroundDownload: null, notice: null },
         selectedProfileIds: [fixtureSnapshot.profiles[1]!.id],
         profiles: [
           { ...fixtureSnapshot.profiles[0]!, name: "Main", state: "running" },
@@ -164,9 +165,11 @@ function fixtureScenario(search: string): LauncherSnapshot {
     case "repair":
       return { ...fixtureSnapshot, readiness: { state: "repair-required", reason: "artifact_unverified" } };
     case "offline":
-      return { ...fixtureSnapshot, readiness: { state: "offline-playable" } };
+      return { ...fixtureSnapshot, readiness: { state: "playable", backgroundDownload: null, notice: "offline-using-cached-client" } };
     case "update":
-      return { ...fixtureSnapshot, readiness: { state: "playable", backgroundDownload: null }, appUpdate: { phase: "ready", currentVersion: "2026.8.10", latestVersion: "2026.8.11", checkedAt: "2026-08-29T12:00:00.000Z" } };
+      return { ...fixtureSnapshot, readiness: { state: "playable", backgroundDownload: null, notice: null }, appUpdate: { phase: "ready", currentVersion: "2026.8.10", latestVersion: "2026.8.11", checkedAt: "2026-08-29T12:00:00.000Z" } };
+    case "rolled-back":
+      return { ...fixtureSnapshot, experience: { ...fixtureSnapshot.experience, showMigrationNotice: false }, readiness: { state: "playable", backgroundDownload: null, notice: "rejected-candidate-fallback" } };
     case "failed":
       return { ...fixtureSnapshot, profiles: fixtureSnapshot.profiles.map((profile, index) => index === 0 ? { ...profile, state: "failed", failure: "renderer-crash" } : profile) };
     case "features":
@@ -175,14 +178,14 @@ function fixtureScenario(search: string): LauncherSnapshot {
       return {
         ...fixtureSnapshot,
         experience: { ...fixtureSnapshot.experience, showMigrationNotice: false },
-        readiness: { state: "playable", backgroundDownload: null },
+        readiness: { state: "playable", backgroundDownload: null, notice: null },
         tools: { ...fixtureSnapshot.tools, configured: true, loaded: requested === "features", restartRequired: requested !== "features" },
       };
     case "production":
       return {
         ...fixtureSnapshot,
         experience: { ...fixtureSnapshot.experience, showMigrationNotice: false },
-        readiness: { state: "playable", backgroundDownload: null },
+        readiness: { state: "playable", backgroundDownload: null, notice: null },
         news: { status: "offline", stories: fixtureSnapshot.news.stories },
       };
     default:

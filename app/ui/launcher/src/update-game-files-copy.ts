@@ -164,23 +164,26 @@ export function backgroundDownloadPresentation(
 
 export function playableNoticePresentation(
   readiness: LauncherReadiness,
-): { readonly title: string; readonly detail: string } | null {
+): { readonly title: string; readonly detail: string; readonly retry: boolean } | null {
   if (readiness.state !== "playable") return null;
   switch (readiness.notice) {
     case "rejected-candidate-fallback":
       return {
-        title: "Using the previous game client",
-        detail: "A newer client did not start correctly. Your existing verified client is ready to play.",
+        title: "Playing the previous Guild Wars version",
+        detail: "The newest one did not start correctly on this Mac.",
+        retry: true,
       };
     case "update-failed-previous-restored":
       return {
-        title: "The game update did not finish",
-        detail: "Your existing verified client is ready. The update will retry next launch.",
+        title: "The Guild Wars update did not finish",
+        detail: "You can play the previous version. The launcher tries again at its next start.",
+        retry: false,
       };
-    case "interrupted-update-retryable":
+    case "offline-using-cached-client":
       return {
-        title: "The game update will continue later",
-        detail: "Your existing verified client is ready. The interrupted update will retry next launch.",
+        title: "Ready to play offline",
+        detail: "ArenaNet could not be reached. The launcher looks for updates at its next start.",
+        retry: false,
       };
     default:
       return null;

@@ -184,6 +184,10 @@ async function playProfile(id: ProfileId) {
   await runAction("This account could not be opened. Try again.", () => native?.profiles.play([id]));
 }
 
+async function repairGameFiles() {
+  await runAction("The repair could not start. Try again.", () => native?.gameFiles.repair());
+}
+
 async function cancelProfile(id: ProfileId) {
   await runAction("The waiting account could not be cancelled.", () => native?.profiles.cancelQueued([id]));
 }
@@ -370,6 +374,7 @@ async function updateContent(content: NonNullable<LauncherPreferencesPatch["cont
       @manage="route = 'accounts'"
       :viewing-game-files="route === 'settings' && settingsSection === 'game-files'"
       @game-files="openSettings('game-files')"
+      @repair="repairGameFiles"
       @dismiss-error="operationError = ''"
       @dismiss-update="updateBannerDismissed = true"
       @install-update="runAction('The update could not be installed.', () => native?.updates.restartAndInstall())"

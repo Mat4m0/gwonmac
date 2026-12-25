@@ -40,7 +40,7 @@ test.each([
   { reason: 'needs-update', scenario: 'patch-day', query: 'quick item', id: 'quickItemMove', title: 'Quick Item Move', text: 'Needs a GWonMac update for this Guild Wars build.', primary: 'Check for updates', opens: 'Settings updates' },
   { reason: 'not-proven', scenario: 'patch-day', query: 'chat filters', id: 'chatFilters', title: 'Chat Filters', text: BUILD_CHECK_FAILED, primary: 'Chat Filters is off', opens: null },
   { reason: 'checking', scenario: 'checking', query: 'whispers', id: 'whispers', title: 'Whispers', text: 'Checking this Guild Wars build…', primary: 'Whispers is off', opens: null },
-  { reason: 'needs-restart', scenario: 'restart', query: 'whispers', id: 'whispers', title: 'Whispers', text: 'Starts the next time you open Guild Wars.', primary: 'Whispers is off', opens: null },
+  { reason: 'needs-restart', scenario: 'restart', query: 'whispers', id: 'whispers', title: 'Whispers', text: 'Starts after you restart the launcher.', primary: 'Whispers is off', opens: null },
   { reason: 'plain-game', scenario: 'plain-game', query: 'whispers', id: 'whispers', title: 'Whispers', text: 'Off while you play the plain game.', primary: 'Whispers is off', opens: null },
 ] as const)('$reason: “$query” finds $title with its reason', async ({ scenario, query, id, title, text, primary, opens }) => {
   await mountFixture(scenario ? `&features=${scenario}` : '');

@@ -74,9 +74,13 @@ An ordinary shutdown before both events leaves the candidate pending. The next
 launch serves the same verified candidate again; closing the launcher is not
 evidence that the game client failed.
 
-If the renderer crashes while the candidate is being served, `ClientRuntime`
+If the renderer crashes while the candidate is being served, before or after its
+first frame, `ClientRuntime`
 rejects that exact client fingerprint for the current host version. It restores
-the verified previous generation when one exists. An explicit player retry
+the verified previous generation when one exists. The active client keeps the
+reason it is served (`servedBecause`), so the launcher shows it for the whole
+session. A 90-second start timeout is not evidence against the client. An
+explicit player retry
 clears only that rejection record and gives the exact candidate one fresh
 attempt; downloaded chunks and user data are unchanged.
 
@@ -87,13 +91,10 @@ Invalid or legacy state that cannot be verified never becomes rollback state.
 One generation lock protects directory moves for update, confirmation, and
 rollback. Full-game chunk download does not hold this lock.
 
-Renderer-crash recovery cancels an active client preparation before it waits
-for the generation lock. Fetch and assembly work observe the cancellation
-signal and discard their stage.
-
-An atomic directory swap that has already started completes under the lock.
-Recovery can then roll it back as one operation. This rule avoids a half-moved
-generation.
+A game window exists only after a client is active, and no update runs then, so
+renderer-crash recovery never meets a running client preparation. Shutdown
+cancels one: fetch and assembly work observe the signal and discard their stage,
+and an atomic directory swap that has already started completes under the lock.
 
 `ClientRuntime` keeps the chunk store for a full download beside that download's
 promise. A generation change must not stop or redirect work by reading a newer

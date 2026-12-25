@@ -580,7 +580,7 @@ test("global map settings live in the launcher and survive restart", { tag: "@jo
     await expect(plain).not.toBeChecked();
     await settings.locator('[data-feature="cartography"] .card-link').click();
     await expect(settings.getByRole("heading", { name: "Exploration grid", level: 1 })).toBeVisible();
-    await expect(settings.locator(".feature-head").getByText("Starts the next time you open Guild Wars.", { exact: true })).toBeVisible();
+    await expect(settings.locator(".feature-head").getByText("Starts after you restart the launcher.", { exact: true })).toBeVisible();
     const beforeRestart = await first.page.evaluate(() => window.launcherNative.state.get());
     expect(beforeRestart.tools.features.maps.enabled).toBe(true);
     expect(beforeRestart.settings.cartographyPresetLibrary.activePreset.kind).toBe("custom");

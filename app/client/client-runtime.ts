@@ -587,6 +587,7 @@ export class ClientRuntime {
   private async activateStore(
     store: ChunkStore,
     clientFingerprint: string,
+    servedBecause: NoticeCode | null,
   ): Promise<ActiveClient> {
     this.initialResidencyRecorded = false;
     const [enhancement, candidateFingerprint] = await Promise.all([
@@ -600,6 +601,7 @@ export class ClientRuntime {
     const active: ActiveClient = this.activeSlot.publish({
       artifactsDir: this.options.paths.artifacts,
       clientFingerprint,
+      servedBecause,
       store,
       wasmPath: enhancement.wasmPath,
       jsPath: enhancement.jsPath,
@@ -633,10 +635,11 @@ export class ClientRuntime {
         manifest.compression,
       ),
       clientFingerprint,
+      null,
     );
   }
 
-  private async activatePublishedClient(): Promise<ActiveClient> {
+  private async activatePublishedClient(servedBecause: NoticeCode): Promise<ActiveClient> {
     const value = await migrateLegacyPublishedClientManifest(
       this.options.paths.artifacts,
     );
@@ -666,6 +669,7 @@ export class ClientRuntime {
         value.compressionMode,
       ),
       value.clientFingerprint,
+      servedBecause,
     );
   }
 
@@ -695,7 +699,6 @@ export class ClientRuntime {
   private publishReadyProgress(
     active: ActiveClient,
     label: string,
-    noticeCode?: NoticeCode,
     fullDownload?: FullDownloadState,
   ): void {
     if (this.activeSlot.current?.generation !== active.generation) {
@@ -705,20 +708,19 @@ export class ClientRuntime {
       ...INITIAL_PROGRESS,
       phase: "ready",
       label,
-      ...(noticeCode ? { noticeCode } : {}),
       ...(fullDownload ? { fullDownload } : {}),
     });
   }
 
-  private clientReady(active: ActiveClient, noticeCode?: NoticeCode): void {
-    this.publishReadyProgress(active, "Starting Guild Wars", noticeCode);
+  private clientReady(active: ActiveClient): void {
+    this.publishReadyProgress(active, "Starting Guild Wars");
     void this.downloadAll();
   }
 
-  private async activatePublishedAndReady(noticeCode?: NoticeCode): Promise<void> {
-    const active = await this.activatePublishedClient();
+  private async activatePublishedAndReady(servedBecause: NoticeCode): Promise<void> {
+    const active = await this.activatePublishedClient(servedBecause);
     await this.pruneChunkCache();
-    this.clientReady(active, noticeCode);
+    this.clientReady(active);
   }
 
   private async runUpdate(signal: AbortSignal): Promise<void> {
@@ -969,7 +971,6 @@ export class ClientRuntime {
           this.publishReadyProgress(
             active,
             label,
-            undefined,
             { status: complete ? "complete" : "paused" },
           );
         }
@@ -982,7 +983,6 @@ export class ClientRuntime {
           this.publishReadyProgress(
             active,
             "Download paused",
-            undefined,
             { status: "failed", errorCode: code },
           );
         }
@@ -1038,42 +1038,20 @@ export class ClientRuntime {
     });
   }
 
+  /**
+   * A crashed game window while a candidate client is served is evidence against that client:
+   * reject it and serve the verified previous one. Without a candidate there is nothing to undo.
+   * A window exists only after a client is active, so no update can be running here.
+   */
   recoverRendererCrash(): Promise<void> {
-    const updateController = this.gameUpdateAbort;
-    const interruptedUpdate =
-      updateController !== null && !updateController.signal.aborted;
-    updateController?.abort(
-      new Error("game client update interrupted for renderer recovery"),
-    );
     return this.generationLock.run(async () => {
       const rollback = await rejectClientCandidate({
         artifacts: this.options.paths.artifacts,
         rejectedPath: this.options.paths.rejectedClient,
         hostVersion: this.options.hostVersion,
       });
-      if (!rollback) {
-        if (interruptedUpdate) {
-          const active = this.activeSlot.current;
-          if (active) {
-            this.publishReadyProgress(
-              active,
-              "Starting Guild Wars",
-              "interrupted-update-retryable",
-            );
-            return;
-          }
-          try {
-            await this.activatePublishedAndReady("interrupted-update-retryable");
-          } catch (error) {
-            this.publishProgress({
-              phase: "error",
-              errorCode: errorCode(error),
-            });
-          }
-        }
-        return;
-      }
-      await this.activatePublishedAndReady();
+      if (!rollback) return;
+      await this.activatePublishedAndReady("rejected-candidate-fallback");
       logEvent({
         k: "client.candidateRolledBackAfterRendererCrash",
         fingerprint: diagnosticDigest(rollback.fingerprint),

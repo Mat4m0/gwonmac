@@ -10,6 +10,7 @@
 import type {
   ClientTransforms,
   ClientCompatibility,
+  NoticeCode,
   RuntimeEnhancementVerification,
 } from "../shared/contracts.js";
 import type { ChunkStore } from "./chunk-store.js";
@@ -17,6 +18,8 @@ import type { ChunkStore } from "./chunk-store.js";
 export interface ActiveClient {
   readonly generation: number;
   readonly clientFingerprint: string;
+  /** Why this client is served instead of the newest one; null for an ordinary launch. */
+  readonly servedBecause: NoticeCode | null;
   readonly artifactsDir: string;
   readonly store: ChunkStore;
   readonly wasmPath: string;

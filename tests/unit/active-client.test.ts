@@ -10,6 +10,7 @@ function generation(wasmPath: string, size: number): ClientGeneration {
   return {
     artifactsDir: `/client/${size}`,
     clientFingerprint: String(size).padStart(64, "f"),
+    servedBecause: null,
     store: { size } as ClientGeneration["store"],
     wasmPath,
     jsPath: wasmPath.replace(/\.wasm$/, ".js"),

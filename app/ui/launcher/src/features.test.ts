@@ -29,7 +29,7 @@ describe("Features tab status", () => {
   // Each row is one thing a player can see on a card; the words come from the canvas States board.
   it.each([
     { state: "plain game", id: "travel", tools: { ...loaded, configured: false }, checks: proved, text: "Off while you play the plain game.", tone: "muted", locked: true, shown: true },
-    { state: "waiting for a restart", id: "travel", tools: { ...loaded, loaded: false, restartRequired: true }, checks: proved, text: "Starts the next time you open Guild Wars.", tone: "warning", locked: false, shown: true },
+    { state: "waiting for a restart", id: "travel", tools: { ...loaded, loaded: false, restartRequired: true }, checks: proved, text: "Starts after you restart the launcher.", tone: "warning", locked: false, shown: true },
     { state: "switched off while waiting for a restart", id: "whispers", tools: { ...loaded, loaded: false, restartRequired: true }, checks: proved, text: "Off", tone: "muted", locked: false, shown: false },
     { state: "needs another feature", id: "progress", tools: withSwitches(loaded, { "quick-travel": false }), checks: proved, text: "Needs Travel. Turn it on first.", tone: "warning", locked: false, shown: true },
     { state: "switched off", id: "whispers", tools: loaded, checks: proved, text: "Off", tone: "muted", locked: false, shown: false },

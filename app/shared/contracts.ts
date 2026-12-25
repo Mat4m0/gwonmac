@@ -117,7 +117,6 @@ export const NOTICE_CODES = [
   "rejected-candidate-fallback",
   "update-failed-previous-restored",
   "offline-using-cached-client",
-  "interrupted-update-retryable",
 ] as const;
 
 export type NoticeCode = (typeof NOTICE_CODES)[number];
@@ -139,7 +138,6 @@ export interface DownloadActivity {
   total: number;
   bytesPerSecond: number;
   secondsRemaining: number | null;
-  noticeCode?: NoticeCode;
   /** Canonical state of the automatic complete-game download, when active or settled. */
   fullDownload?: FullDownloadState;
 }
@@ -831,7 +829,6 @@ export interface CoreGwNativeApiBase {
     recordRendererMilestone: Invoke<G["diagnosticsRendererMilestone"]>;
     current: Invoke<G["diagnosticsCurrent"]>;
     submitVisualCapture: Invoke<G["diagnosticsVisualSubmit"]>;
-    setProfile: Invoke<G["diagnosticsProfileSet"]>;
   };
   accounts: {
     get: Invoke<G["hubAccountsGet"]>;

@@ -206,10 +206,10 @@ export type LauncherReadiness =
   | {
       readonly state: "playable";
       readonly backgroundDownload: LauncherBackgroundDownload | null;
-      readonly notice?: NoticeCode;
+      /** Why this client is served instead of the newest one. */
+      readonly notice: NoticeCode | null;
     }
-  | { readonly state: "repair-required"; readonly reason: ErrorCode }
-  | { readonly state: "offline-playable" };
+  | { readonly state: "repair-required"; readonly reason: ErrorCode };
 
 export interface LauncherSnapshot {
   readonly revision: number;
@@ -257,6 +257,8 @@ export interface LauncherNativeApi {
     archive: Invoke<C["profilesArchive"]>;
     restore: Invoke<C["profilesRestore"]>;
     delete: Invoke<C["profilesDelete"]>;
+    /** Clears one account's saved game files after a confirmation; false when the player cancelled. */
+    resetGameStorage: Invoke<C["profilesResetGameStorage"]>;
   };
   readonly experience: {
     completeSetup: Invoke<C["experienceCompleteSetup"]>;
