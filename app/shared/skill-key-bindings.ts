@@ -21,14 +21,6 @@ export type SkillKeyBinding = Readonly<{
   modifiers: SkillKeyModifiers;
 }>;
 
-export type SkillKeyCaptureResult =
-  | Readonly<{
-      status: "captured";
-      binding: SkillKeyBinding;
-    }>
-  | Readonly<{ status: "cancelled" }>
-  | Readonly<{ status: "invalid" }>;
-
 export type SkillKeyBindings = readonly [
   SkillKeyBinding | null,
   SkillKeyBinding | null,

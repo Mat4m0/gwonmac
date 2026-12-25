@@ -16,7 +16,7 @@ import type {
 import type { ErrorCode } from "./errors.js";
 import type { Invoke, Subscribe } from "./ipc/channel-table.js";
 import type { LauncherChannels as C } from "./ipc/launcher.js";
-import type { MarkdownBlock, MarkdownInline } from "./launcher-markdown.js";
+import type { MarkdownBlock } from "./launcher-markdown.js";
 import { isShortcutBinding, parseShortcutAction, type ShortcutAction, type ShortcutBinding } from "./keyboard-shortcuts.js";
 import { featureSwitchOf, type FeatureId } from "./feature-contracts.js";
 import { LAUNCHER_SETTINGS, SETTING_TABLE, type AppSettings, type LauncherSetting } from "./settings/index.js";
@@ -60,7 +60,6 @@ export interface LauncherPreferences {
 }
 
 export type LauncherNewsSource = "game" | "event" | "launcher";
-export type LauncherNewsInline = MarkdownInline;
 export type LauncherNewsBlock = MarkdownBlock;
 export interface LauncherNewsStory {
   readonly id: string;
@@ -169,13 +168,6 @@ export type SettingsWrite =
   | Readonly<{ kind: "master"; enabled: boolean }>
   | Readonly<{ kind: "tool" }> & GlobalToolUpdate
   | Readonly<{ kind: "shortcut" }> & ShortcutReplacement;
-/**
- * What the launcher's settings channels may write: launcher settings only, so
- * no launcher channel can reach a bookkeeping field such as `lastUpdateCheckAt`.
- */
-export type LauncherSettingsWrite =
-  | Exclude<SettingsWrite, { kind: "settings" | "renderer" }>
-  | Readonly<{ kind: "settings"; patch: LauncherSettingsPatch }>;
 export type LauncherShortcutCaptureResult =
   | Readonly<{ status: "captured"; binding: ShortcutBinding }>
   /** `owner: "hub"` is Command-R while the Hub uses it (HUB-095). */

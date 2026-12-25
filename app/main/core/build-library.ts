@@ -35,7 +35,7 @@
  * treat the empty result as normal.
  */
 import { readFile } from "node:fs/promises";
-import type { BuildId, BuildLibrary } from "../../shared/builds/library.js";
+import type { BuildLibrary } from "../../shared/builds/library.js";
 import {
   EMPTY_LIBRARY,
   parseBuildLibrary,
@@ -108,13 +108,4 @@ export async function saveBuildLibraryExclusive(
   const cleaned = parseBuildLibrary(value);
   await writeAtomicJsonExclusive(path, cleaned, LIBRARY_MODE);
   return cleaned;
-}
-
-/** Every build id a slot points at. The renderer's "used in N teams" runs on this. */
-export function referencedBuildIds(library: BuildLibrary): ReadonlySet<BuildId> {
-  const used = new Set<BuildId>();
-  for (const team of library.teams) {
-    for (const slot of team.slots) if (slot.build !== null) used.add(slot.build);
-  }
-  return used;
 }

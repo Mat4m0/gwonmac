@@ -35,12 +35,6 @@ export type ShortcutOverrides = Partial<
   Record<ShortcutAction, ShortcutBinding | null>
 >;
 
-export type ShortcutCaptureResult =
-  | Readonly<{ status: "captured"; binding: ShortcutBinding }>
-  | Readonly<{ status: "cancelled" }>
-  | Readonly<{ status: "cleared" }>
-  | Readonly<{ status: "invalid" }>;
-
 /** Each action's default binding, typed per action as its feature declares it. */
 type DefaultShortcuts = { readonly [Shortcut in FeatureShortcut as Shortcut["action"]]: Shortcut["binding"] };
 export const DEFAULT_SHORTCUTS: DefaultShortcuts = Object.freeze(

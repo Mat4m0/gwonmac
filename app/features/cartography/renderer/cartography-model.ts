@@ -27,7 +27,6 @@ declare const terrainBrand: unique symbol;
 export type GridCell = Readonly<{ x: number; y: number }>;
 export type GamePoint = Readonly<{ x: number; y: number }>;
 export type MapPoint = Readonly<{ x: number; y: number }>;
-export type ScreenPoint = Readonly<{ x: number; y: number }>;
 
 type FixedBitset = Readonly<{
   width: number;

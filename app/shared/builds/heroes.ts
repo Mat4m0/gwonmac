@@ -214,9 +214,6 @@ export const PROFESSIONS = {
   D: { id: 10, name: "Dervish" },
 } as const satisfies Readonly<Record<Profession, ProfessionFacts>>;
 
-/** The wire value of a profession, 1-10. */
-export type ProfessionId = (typeof PROFESSIONS)[Profession]["id"];
-
 /**
  * The client's `Profession::None`. It is not one of `PROFESSIONS` because it is
  * not a profession: it is what a monoclass character's secondary encodes to,
@@ -290,9 +287,6 @@ export const ATTRIBUTES = {
   EarthPrayers: { id: 43, profession: "D" },
   Mysticism: { id: 44, profession: "D" },
 } as const satisfies Readonly<Record<Attribute, AttributeFacts>>;
-
-/** The wire value of an attribute. The highest, 44, needs six bits. */
-export type AttributeId = (typeof ATTRIBUTES)[Attribute]["id"];
 
 /**
  * Cumulative attribute points to reach each rank, from

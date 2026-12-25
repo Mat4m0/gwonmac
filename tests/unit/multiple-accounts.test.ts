@@ -1,6 +1,6 @@
 /** The account-mode documents preserve Single and reject ambiguous profiles. */
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -11,11 +11,9 @@ import {
   createMultiWorkspace,
   loadAccountMode,
   loadMultiWorkspace,
-  quarantineAccountDocument,
   removeArchivedMultiProfile,
   restoreMultiProfile,
   saveMultiWorkspace,
-  updateMultiProfile,
 } from "../../app/main/core/multiple-accounts.js";
 import {
   LEGACY_PRIMARY_PROFILE_ID,
@@ -72,16 +70,6 @@ describe("Multiple Accounts documents", () => {
     await assert.rejects(loadAccountMode(modePath), AppError);
     await writeFile(workspacePath, JSON.stringify({ formatVersion: 2, profiles: [] }));
     await assert.rejects(loadMultiWorkspace(workspacePath), AppError);
-  });
-
-  it("quarantines a damaged document without rewriting its bytes", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "gw-accounts-"));
-    const workspacePath = join(dir, "workspace.json");
-    await writeFile(workspacePath, "{damaged");
-    const backup = await quarantineAccountDocument(workspacePath);
-    assert.ok(backup);
-    assert.equal(await readFile(backup, "utf8"), "{damaged");
-    assert.equal(await loadMultiWorkspace(workspacePath), null);
   });
 
   it("accepts only lowercase UUID v4 identifiers", () => {
@@ -191,7 +179,7 @@ describe("Multiple Accounts documents", () => {
     }
   });
 
-  it("adds, updates, and archives profiles without changing stable IDs", () => {
+  it("adds, archives, and removes profiles without changing stable IDs", () => {
     const first = addMultiProfile(createMultiWorkspace(), {
       id: "00000000-0000-4000-8000-000000000001",
       name: "Primary",
@@ -204,15 +192,10 @@ describe("Multiple Accounts documents", () => {
       templates: "shared",
       builds: "shared",
     });
-    const updated = updateMultiProfile(added, added.profiles[1]!.id, {
-      name: "Storage Alt",
-      templates: "private",
-      builds: "shared",
-    });
-    const archived = archiveMultiProfile(updated, updated.profiles[1]!.id);
+    const archived = archiveMultiProfile(added, added.profiles[1]!.id);
     assert.equal(archived.profiles[0]!.name, "Primary");
     assert.equal(archived.profiles[1]!.id, added.profiles[1]!.id);
-    assert.equal(archived.profiles[1]!.name, "Storage Alt");
+    assert.equal(archived.profiles[1]!.name, "Storage");
     assert.equal(archived.profiles[1]!.archived, true);
     const restored = restoreMultiProfile(archived, archived.profiles[1]!.id);
     assert.equal(restored.profiles[1]!.archived, false);

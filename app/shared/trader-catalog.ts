@@ -257,7 +257,3 @@ export const TRADER_ITEMS: readonly TraderItem[] = Object.freeze([
   Object.freeze({"modelId":"0815b721e81503","name":"Warrior Rune of Superior Tactics","category":"runes","profession":"warrior","quantity":1}),
   Object.freeze({"modelId":"084adba5300404","name":"Windwalker Insignia [Dervish]","category":"runes","profession":"dervish","quantity":1}),
 ]);
-
-export function traderItem(modelId: string): TraderItem | undefined {
-  return TRADER_ITEMS.find((item) => item.modelId === modelId);
-}

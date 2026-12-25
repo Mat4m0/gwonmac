@@ -6,7 +6,6 @@
  * clipboard data, or field lengths to a report a player can copy publicly.
  */
 
-export type InputTraceSource = 'appkit' | 'main' | 'renderer';
 export type InputTraceOwner = 'canvas' | 'text' | 'secret' | 'surface' | 'other';
 export type InputTraceTextPhase =
   | 'focus'

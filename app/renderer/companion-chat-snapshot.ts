@@ -108,5 +108,3 @@ export function readCompanionWhispers(
     messages: Object.freeze(messages),
   });
 }
-
-export type CompanionWhisperState = ReturnType<typeof readCompanionWhispers>;

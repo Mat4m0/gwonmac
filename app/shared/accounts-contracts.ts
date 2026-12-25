@@ -52,10 +52,6 @@ export interface AccountProfileCreateRequest {
   readonly name: string;
 }
 
-export interface AccountProfileUpdateRequest extends AccountProfileRequest {
-  readonly id: ProfileId;
-}
-
 export interface HubAccountsSnapshot {
   readonly current: ProfileId;
   readonly profiles: readonly Pick<AccountProfileSummary, 'id' | 'name' | 'state'>[];

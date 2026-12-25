@@ -64,6 +64,3 @@ export const SKILL_GEOMETRY_NATIVE_REASONS = Object.freeze({
   13: "slot-outside-viewport",
   14: "viewport-mismatch",
 } as const);
-
-export type SkillGeometryNativeReason =
-  (typeof SKILL_GEOMETRY_NATIVE_REASONS)[keyof typeof SKILL_GEOMETRY_NATIVE_REASONS];

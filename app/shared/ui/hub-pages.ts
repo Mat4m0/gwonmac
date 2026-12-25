@@ -11,7 +11,6 @@ import type { HubRow, HubSummary } from '../hub.js';
 export type HubPageFocus = Readonly<{ key: string; seq: number }>;
 /** A drawn page: redraw it with new facts, or remove it. `element` is its root. */
 export type HubPage<Props, Target> = Readonly<{ element: Target; update(props: Props): void; dispose(): void }>;
-export type HubPageMount<Props, Target> = (target: Target, props: Props) => HubPage<Props, Target>;
 
 /** A confirmation on its own page; the page itself takes the keyboard, and the footer asks. */
 export type HubConfirmProps = Readonly<{ question: string; consequence: string }>;
