@@ -64,7 +64,7 @@ window.gwLoading = (function (): LoadingController {
   const api: LoadingController = {
     set(text, _fraction, explanation) { label.textContent = text; detail.textContent = explanation || ''; },
     fail(text, explanation) { showFailure(text, explanation ?? 'Close this window and try this account again from the launcher.'); },
-    failFilesystem() { showFailure('Saved game files could not be opened.', 'Close this window and reset this account’s game storage from the launcher.'); },
+    failFilesystem() { showFailure('Saved game files could not be opened.', 'Close this window. In the launcher, open Accounts, choose Edit, then Reset saved game files.'); },
     failCrash(technicalDetail) {
       if (started) showFailure('Guild Wars stopped.', 'Reload the game to play on.', true);
       else showFailure('Guild Wars stopped before it was ready.', 'Reload the game to try again.', true);

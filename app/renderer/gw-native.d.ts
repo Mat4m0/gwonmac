@@ -299,7 +299,7 @@ declare global {
     Module?: {
       canvas?: HTMLCanvasElement & { offscreen?: OffscreenCanvas };
     };
-    gwApplySettings?(settings: AppSettings): void;
+    gwApplySettings?(settings: AppSettings, clientGeneration?: string): void;
     gwCartographyGridStats?(): CartographyGridStats;
     gwCompassRangeStats?(): CompassRangeStats;
     gwNativeCompassTerrainStats?(): Readonly<{ status: "hidden" | "ready" | "unavailable"; area: number; updates: number; uploads: number; created: number; destroyed: number; textureSize: number }>;

@@ -37,6 +37,7 @@ export const LAUNCHER_CHANNELS = {
   profilesArchive: invoke<[id: ProfileId], void>("gw:launcher:profiles:archive"),
   profilesRestore: invoke<[id: ProfileId], void>("gw:launcher:profiles:restore"),
   profilesDelete: invoke<[id: ProfileId], void>("gw:launcher:profiles:delete"),
+  profilesResetGameStorage: invoke<[id: ProfileId], boolean>("gw:launcher:profiles:resetGameStorage"),
   experienceDismissMigration: invoke<[], void>("gw:launcher:experience:dismissMigration"),
   experienceDismissPreferencesReset: invoke<[], void>("gw:launcher:experience:dismissPreferencesReset"),
   experienceCompleteSetup: invoke<[input: { readonly enableTools: boolean }], void>("gw:launcher:experience:completeSetup"),

@@ -1,7 +1,7 @@
 /**
  * The game window's diagnostics channels: graphics facts, clock
  * synchronisation, renderer metrics, frames and milestones, the current
- * summary, visual problem captures, and the diagnostic profile.
+ * summary, and visual problem captures.
  */
 import type { GraphicsDiagnostics } from "../../shared/contracts.js";
 import {
@@ -11,7 +11,6 @@ import {
   type RendererMetrics,
 } from "../../shared/diagnostics.js";
 import { ValidationError } from "../../shared/errors.js";
-import { parseDiagnosticProfile, saveDiagnosticProfile } from "../core/diagnostic-profile.js";
 import {
   diagnosticSummary,
   diagnosticTimestampUs,
@@ -74,7 +73,7 @@ const asRendererFrames = one((value: unknown): RendererFrameBatch => {
   return value;
 });
 
-export default ({ paths, windows }: GameIpcInput) => ({
+export default ({ windows }: GameIpcInput) => ({
   channels: {
     diagnosticsGraphics: channel(asGraphics, (win, value) => {
       recordGraphics(windows.requireDiagnosticOwnerForWindow(win), value);
@@ -102,7 +101,5 @@ export default ({ paths, windows }: GameIpcInput) => ({
     diagnosticsCurrent: channel(nothing, (win) => diagnosticSummary(win)),
     diagnosticsVisualSubmit: channel(one(parseVisualCaptureSubmission), (win, value) =>
       submitVisualCapture(win, value)),
-    diagnosticsProfileSet: channel(one(parseDiagnosticProfile), (_win, value) =>
-      saveDiagnosticProfile(paths.diagnosticProfile, value)),
   } satisfies GameHandlers,
 });

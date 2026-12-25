@@ -527,7 +527,7 @@ function applyFeatureFacts(next: import('../shared/feature-resolve.js').FeatureF
     }));
   }
 }
-window.gwApplySettings = (next) => {
+window.gwApplySettings = (next, clientGeneration) => {
   const previous = appSettings;
   const updated = { ...next };
   appSettings = updated;
@@ -538,7 +538,7 @@ window.gwApplySettings = (next) => {
     scheduleClientResize();
   }
   window.gwDiagnostics?.setVisible(updated.showDiagnostics);
-  applyAppearance(updated);
+  applyAppearance(updated, document.documentElement, clientGeneration);
   cartographyHost?.update();
   if (projectToolsSettings) {
     window.dispatchEvent(new CustomEvent('gw:tools-settings', {
@@ -1402,8 +1402,7 @@ function loadGlue(isProxyRouteLabel: (route: string) => boolean) {
   mountGameFilesystem();
 
   window.addEventListener('gw:diagnostics-toggle', async () => {
-    appSettings = await native().settings.get();
-    window.gwDiagnostics?.setVisible(!!appSettings.showDiagnostics);
+    window.gwApplySettings?.(await native().settings.get());
   });
 
   // Main creates this window only after the shared client is playable. The
@@ -1446,9 +1445,8 @@ function loadGlue(isProxyRouteLabel: (route: string) => boolean) {
         );
       }
     }
-    applyAppearance(
+    window.gwApplySettings?.(
       appSettings,
-      document.documentElement,
       session.compatibility?.clientSha256
         ?? String(session.healthToken?.generation ?? "active"),
     );
@@ -1462,7 +1460,6 @@ function loadGlue(isProxyRouteLabel: (route: string) => boolean) {
         );
       },
     });
-    window.gwDiagnostics?.setVisible(!!appSettings.showDiagnostics);
   } catch (e) {
     window.gwLoading?.fail('Settings could not be loaded.');
     return log(

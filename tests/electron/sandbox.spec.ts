@@ -89,7 +89,6 @@ test.describe("sandbox boundary", { tag: "@journey" }, () => {
           "recordRendererFrames",
           "recordRendererMetrics",
           "recordRendererMilestone",
-          "setProfile",
           "submitVisualCapture",
         ],
         requireType: "undefined",

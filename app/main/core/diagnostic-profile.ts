@@ -7,6 +7,7 @@ import {
   DIAGNOSTIC_PROFILES,
   type DiagnosticProfile,
 } from "../../shared/contracts.js";
+import { diagnosticProfilePolicy } from "../../shared/diagnostic-profile.js";
 import { writeAtomicJson } from "./atomic-file.js";
 import { ValidationError } from "../../shared/errors.js";
 
@@ -37,6 +38,13 @@ export async function loadDiagnosticProfile(file: string): Promise<DiagnosticPro
     ) throw error;
   }
   return "standard";
+}
+
+/** Ends a saved profile that runs the official client, because it keeps every Feature off. */
+export async function leaveOfficialClientProfile(file: string): Promise<void> {
+  if (diagnosticProfilePolicy(await loadDiagnosticProfile(file)).officialClient) {
+    await saveDiagnosticProfile(file, "standard");
+  }
 }
 
 export async function saveDiagnosticProfile(

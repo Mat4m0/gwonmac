@@ -29,6 +29,7 @@ import type { AppSettings } from "../shared/settings/index.js";
 import { parseTexturePackId } from "../shared/texture-packs.js";
 import { parseProfileIds } from "./accounts-ipc-values.js";
 import type { AppShell } from "./app-shell.js";
+import { leaveOfficialClientProfile } from "./core/diagnostic-profile.js";
 import { sendLauncherFeedback } from "./core/launcher-feedback.js";
 import type { LauncherNewsService } from "./core/launcher-news.js";
 import type { LauncherStateStore } from "./core/launcher-state.js";
@@ -131,6 +132,7 @@ function profiles({ accounts, launcherNews, orchestrator }: LauncherIpcInput) {
       profilesDelete: channel(profileId, async (win, id) => {
         await accounts.delete(win, id);
       }),
+      profilesResetGameStorage: channel(profileId, (win, id) => accounts.resetGameStorage(win, id)),
     } satisfies LauncherHandlers,
   };
 }
@@ -210,8 +212,10 @@ function settings(input: LauncherIpcInput) {
       toolsReplaceShortcut: channel(one(parseShortcutReplacement), async (_win, replacement) => {
         await preferences.write({ kind: "shortcut", ...replacement });
       }),
-      toolsRestartToApply: channel(nothing, () => {
+      toolsRestartToApply: channel(nothing, async () => {
         if (windowRegistry.gameWindows().length > 0) return;
+        // The player asked for Features, and a saved diagnostic profile would keep them off.
+        await leaveOfficialClientProfile(input.paths.diagnosticProfile);
         relaunch();
       }),
     } satisfies LauncherHandlers,

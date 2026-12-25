@@ -213,7 +213,6 @@ export function exposeGameBridge(extend?: (api: GameBridge) => void) {
       current: () => invoke("diagnosticsCurrent"),
       submitVisualCapture: (value) =>
         invoke("diagnosticsVisualSubmit", value),
-      setProfile: (value) => invoke("diagnosticsProfileSet", value),
     },
     accounts: {
       get: () => invoke("hubAccountsGet"),

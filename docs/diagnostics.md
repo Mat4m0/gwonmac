@@ -273,11 +273,13 @@ classification. It never declares ArenaNet responsible automatically.
 
 ### Diagnostic profiles
 
-Advanced settings provides restart-required profiles for long-session
-reproduction: Standard, No GL overrides, Untouched official client, and
-Untouched official client with direct canvas presentation. Nonstandard
-profiles remain selected across restarts and show a visible banner. They do
-not change the player's ordinary Tools preference. The untouched profiles
+The app reads `diagnostic-profile.json` in its data folder at start. It names a
+profile for long-session reproduction: `standard`, or one without GL overrides,
+with the untouched official client, or with that client and direct canvas
+presentation (`app/shared/diagnostic-profile.ts` owns the names). No interface
+writes it; support asks a player to. A profile stays selected across restarts
+and does not change the player's ordinary Tools preference. **Restart launcher**
+in the Features tab ends a profile that keeps Features off. The untouched profiles
 intentionally run the official client, so support can compare that baseline
 with a Standard-profile capture.
 Direct canvas is a presentation comparison and cannot produce synchronized

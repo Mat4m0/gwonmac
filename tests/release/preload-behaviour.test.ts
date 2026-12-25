@@ -365,11 +365,6 @@ const INVOCATIONS: Invocation[] = [
     channel: ipc("diagnosticsVisualSubmit"),
   },
   {
-    path: "diagnostics.setProfile",
-    args: ["official-baseline"],
-    channel: ipc("diagnosticsProfileSet"),
-  },
-  {
     path: "cartography.getMapKnowledge",
     args: ["a".repeat(64)],
     channel: ipc("cartographyMapKnowledgeGet"),

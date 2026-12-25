@@ -30,6 +30,7 @@ const launcherApi: LauncherNativeApi = {
     archive: (id) => invoke("profilesArchive", id),
     restore: (id) => invoke("profilesRestore", id),
     delete: (id) => invoke("profilesDelete", id),
+    resetGameStorage: (id) => invoke("profilesResetGameStorage", id),
   },
   experience: {
     completeSetup: (input) => invoke("experienceCompleteSetup", input),
