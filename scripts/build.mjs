@@ -191,6 +191,19 @@ export const BUILD_STEPS = [
       "build/native/gw-dat-decode",
     ],
   ],
+  // The linker ad-hoc signs arm64 output but leaves x86_64 output unsigned, and
+  // the ad-hoc bundle signature does not sign code under Resources. Sign both
+  // here so one rule holds for each architecture.
+  [
+    "codesign",
+    [
+      "--force",
+      "--sign",
+      "-",
+      "build/native/host.node",
+      "build/native/gw-dat-decode",
+    ],
+  ],
   // Reads src/shared/contracts.ts and src/preload/preload.body.cjs and writes
   // the Core and Tools preload artifacts, which nothing else here produces — so its
   // position is free. It is TypeScript, so it is spawned the one way this
