@@ -105,6 +105,24 @@ test("the canonical build emits one host-only Node-API 8 addon", () => {
   );
 });
 
+test("the canonical build signs both native outputs after it links them", () => {
+  const position = (needle: string) =>
+    BUILD_STEPS.findIndex(([, args]) => args.slice(-2).join(" ") === needle);
+  const signing = BUILD_STEPS.flatMap(([command, args], index) =>
+    command === "codesign" ? [{ args, index }] : []
+  );
+  assert.equal(signing.length, 1);
+  const { args, index } = signing[0]!;
+  assert.deepEqual(args, [
+    "--force", "--sign", "-",
+    "build/native/host.node", "build/native/gw-dat-decode",
+  ]);
+  for (const output of ["host.node", "gw-dat-decode"]) {
+    const linked = position(`-o build/native/${output}`);
+    assert.ok(linked >= 0 && linked < index, `${output} is signed before it exists`);
+  }
+});
+
 // Two files are unpacked, and both are executable code that cannot run from
 // inside the archive: an addon cannot be dlopen'd from it and a helper cannot
 // be spawned from it. The pattern stays a literal pair rather than a directory

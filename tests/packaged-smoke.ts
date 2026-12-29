@@ -98,7 +98,11 @@ const { stdout: nativeArchitectures } = await execFileAsync("lipo", [
   "-archs",
   nativeAddon,
 ]);
-assert.equal(nativeArchitectures.trim(), process.arch);
+// `lipo` names the Intel slice x86_64; Node.js names the same architecture x64.
+assert.equal(
+  nativeArchitectures.trim(),
+  process.arch === "x64" ? "x86_64" : process.arch,
+);
 await execFileAsync("codesign", ["--verify", "--strict", nativeAddon]);
 
 const asarText = (file: string) =>

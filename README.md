@@ -95,8 +95,9 @@ Application updates and ArenaNet game updates are separate systems. See the
 
 ## Build from source
 
-You need macOS on Apple Silicon, Xcode Command Line Tools, Node.js 22.19 or
-newer, pnpm 11, and Rust through rustup.
+You need macOS, Xcode Command Line Tools, Node.js 22.19 or newer, pnpm 11, and
+Rust through rustup. The build follows the architecture of Node.js. Use arm64
+Node.js on Apple Silicon and x64 Node.js on an Intel Mac.
 
 ```bash
 xcode-select --install
@@ -105,6 +106,10 @@ pnpm install --frozen-lockfile
 pnpm exec playwright install chromium
 pnpm dev
 ```
+
+Published releases support Apple Silicon only. On an Intel Mac, `pnpm run package`
+creates a local ad-hoc signed app. This app keeps saved login only in memory and
+does not update itself.
 
 Use `pnpm run check` for the fast source gate. Use `pnpm verify` before a pull
 request. The complete contributor setup is in [CONTRIBUTING.md](CONTRIBUTING.md).
