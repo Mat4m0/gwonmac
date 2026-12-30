@@ -320,3 +320,19 @@ test('a four-key shortcut fits the shared cue slot at both text sizes (HUB-150)'
     expect(bounds.childRight).toBeLessThanOrEqual(bounds.right+1);expect(bounds.childLeft).toBeGreaterThanOrEqual(bounds.left-1);
   }
 });
+
+test('the Actions menu hides the page behind it in both styles',async({page})=>{
+  await page.goto('/?hub'); await expect(page.locator('#app')).toHaveAttribute('data-ready','true');
+  await page.locator('.hub-search input').fill('acc');
+  await page.keyboard.press('Meta+j');
+  const menu=page.locator('.hub-menu'); await expect(menu).toBeVisible();
+  for(const uiStyle of ['guild-wars','obsidian'] as const) {
+    await page.evaluate(uiStyle=>window.gwApplyFixtureAppearance?.({uiStyle}),uiStyle);
+    // A canvas pixel gives the painted alpha for every CSS colour notation.
+    await expect.poll(()=>menu.evaluate(el=>{
+      const context=document.createElement('canvas').getContext('2d')!;
+      context.fillStyle=getComputedStyle(el).backgroundColor; context.fillRect(0,0,1,1);
+      return context.getImageData(0,0,1,1).data[3];
+    }),uiStyle).toBe(255);
+  }
+});
